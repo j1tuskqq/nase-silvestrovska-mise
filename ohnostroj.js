@@ -16,6 +16,19 @@ function resize() {
   l.fillStyle = '#0c1730'; l.beginPath(); l.moveTo(0,hz);
   for (let x = 0; x <= W+20; x += 20) l.lineTo(x, hz - H*.09 - Math.sin(x/170)*H*.035 - Math.sin(x/47)*H*.008);
   l.lineTo(W,hz); l.fill();
+  // stromy na kopcích: dvě řady smrků
+  const kopec = x => hz - H*.09 - Math.sin(x/170)*H*.035 - Math.sin(x/47)*H*.008;
+  for (const [barva, posun, krok] of [['#0c1730', 2, 7], ['#091226', H*.035, 9]]) {
+    l.fillStyle = barva;
+    for (let x = 0; x < W+10; x += rnd(krok*.4, krok)) {
+      const y = kopec(x) + posun + rnd(-2,5), v = rnd(9,22), s = v*.28;
+      l.beginPath(); l.moveTo(x, y-v);
+      for (let i = 1; i <= 3; i++) { l.lineTo(x+s*(.5+i*.25), y-v+i*v/3); l.lineTo(x+s*.3, y-v+i*v/3-2); }
+      for (let i = 3; i >= 1; i--) { l.lineTo(x-s*.3, y-v+i*v/3-2); l.lineTo(x-s*(.5+i*.25), y-v+i*v/3); }
+      l.fill();
+    }
+    l.fillRect(0, hz-H*.02, W, H*.02);
+  }
   // město na druhém břehu: dvě řady paneláků
   const panelaky = (barva, maxH, svit) => {
     for (let x = rnd(-10,5); x < W; ) {
@@ -45,11 +58,27 @@ function resize() {
   // molo
   l.fillStyle = '#03060e'; l.beginPath();
   l.moveTo(W*.5-W*.16, H*.93); l.lineTo(W*.5+W*.16, H*.93); l.lineTo(W*.5+W*.3, H); l.lineTo(W*.5-W*.3, H); l.fill();
-  // my dva
   if (foto.width) {
     const vys = H*.27, sir = vys * foto.width / foto.height;
     l.drawImage(foto, W*.5 - sir/2, H*.94 - vys, sir, vys);
-  }
+  } else couple(W*.5, H*.935, Math.min(W/400, H/720, 1.5));
+}
+// silueta zezadu: sedí spolu, ona má hlavu na jeho rameni
+function couple(x, y, s) {
+  l.save(); l.translate(x,y); l.scale(s*1.15, s*1.15);
+  l.lineWidth = .8; l.strokeStyle = 'rgba(160,185,235,.4)';   // jen jemný měsíční obrys
+  const tvar = (d, barva) => { const p = new Path2D(d); l.fillStyle = barva; l.fill(p); l.stroke(p); };
+  // on: tričko, krk, uši, hlava, vlasy
+  tvar('M-46 0C-47-12-40-18-41-28C-43-42-53-50-51-60C-48-68-36-68-28-73L-16-73C-8-68 5-68 8-59C10-49-1-40-3-28C-4-18 3-12 2 0Z', '#0b1122');
+  tvar('M-27-71L-27-83L-17-83L-17-71C-20-68-24-68-27-71Z', '#1c1618');
+  tvar('M-33-94C-36-95-36-86-32-86ZM-11-94C-8-95-8-86-12-86Z', '#1c1618');
+  tvar('M-33-91C-35-109-9-109-11-91C-11-84-15-79-22-79C-29-79-33-84-33-91Z', '#0d0a0c');
+  // ona: svetr a dlouhé vlnité vlasy
+  tvar('M0 0C-1-10 9-16 8-25C6-36-1-45 2-53C6-59 14-58 17-63L27-60C33-56 39-55 40-47C40-37 31-31 31-23C32-14 40-10 39 0Z', '#1a1020');
+  tvar('M-2-72C-6-86 8-92 17-86C25-80 22-70 27-62C33-54 27-46 32-39C36-33 33-27 36-23C30-25 28-22 25-27C22-23 17-27 14-24C17-34 10-38 13-47C14-54 6-55 6-62C1-63-1-67-2-72Z', '#150c10');
+  // jeho ruka kolem jejího pasu
+  tvar('M-1-46C10-38 18-27 30-24C35-25 39-23 38-20C36-17 31-17 28-18C16-20 6-29-4-35Z', '#0b1122');
+  l.restore();
 }
 resize();
 addEventListener('resize', resize);
