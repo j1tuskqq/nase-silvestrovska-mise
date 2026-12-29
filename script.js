@@ -63,14 +63,22 @@ const PSANICKA_MISI = [
   "Poslední pusa roku i první toho dalšího je tvoje."
 ];
 
-// VELKÝ DOPIS: nadpis, text a dvě fotky (čísla ze složky fotky). Uprav si ho po svém.
+// VELKÝ DOPIS: nadpis, text a fotky (čísla ze složky fotky)
 const DOPIS = [
-  ["Můj Josífku,", "jsou to teprve tři měsíce. Vím, že to na papíře nevypadá jako moc. Jenže já si už teď těžko vzpomínám, jaké to bylo, než jsi přišel.", [1, 2]],
-  ["Na začátku", "Nevěděla jsem, co z nás bude. Jen jsem si všimla, že čekám na tvoje zprávy a že se usmívám do telefonu jako blázen.", [3, 4]],
-  ["Potom", "A pak to přišlo potichu. Žádný ohňostroj, spíš klid. Ten pocit, že před tebou nemusím nic hrát a že můžu být prostě já.", [5, 6]],
-  ["Tři měsíce", "Máme za sebou jen kousek cesty. Ještě o sobě všechno nevíme a mně se to líbí, protože se mám pořád na co těšit. Na tvoje historky, na tvoje zvyky, i na to, čím mě budeš štvát.", [7, 8]],
-  ["Do nového roku", "Neslibuju, že to bude vždycky jednoduché. Slibuju, že tu budu, že tě budu poslouchat a že si tě budu vybírat i v obyčejné dny.", [9, 10]],
-  ["A o půlnoci", "Až budou všichni počítat poslední vteřiny, já budu myslet na to, že ten nejlepší kus roku přišel na jeho konci. Byl jsi to ty. Miluju tě.", [11, 12]]
+  ["Můj miláčkuuu ❤️", `Ani nevím, kde začít, protože bych ti toho chtěla říct tolik, ale někdy mám pocit, že ani všechna slova nestačí na to, abych ti popsala, jak moc pro mě znamenáš.`, [1, 2]],
+  ["25. 8. 2026", `Když si vzpomenu na 25. 8. 2026, kdy jsem ti poprvé napsala, vůbec by mě nenapadlo, že zrovna ty se staneš tak důležitou součástí mého života. Jsem strašně ráda, že jsem ti tehdy napsala. Pamatuju si naše první setkání, jak jsem se hrozně styděla, ale ty ses mě snažil zapojit mezi ostatní. A taky jak jsem ti na konci podala ruku jako poděkování, když mi jel autobus. Hahah, kdybych tehdy věděla, co všechno nás čeká!`, [3, 4]],
+  ["Růže, park a 19:19", `Potom jsi odjel do Chorvatska a začalo to mezi námi být takové jiné. Psali jsme si, volali a zjistili, že se jeden druhému líbíme. A pak jsi na mě čekal před školou s růží v ruce. To bylo tak krásné! Naše první objetí, držení za ruce v parku a moje Hot Wheels autíčko s pusinkami a vzkazem. A samozřejmě 16. 9. naše první pusa! Nikdy nezapomenu na naše přání v 19:19, abychom si dali pusu. Hahahaha, a ani na to, jak jsi ze začátku neuměl líbat. Ale i tak to pro mě bylo nejkrásnější, protože jsi to byl ty. A 30. 9. ses mě zeptal, jestli nechci být tvoje holka. Jsem moc ráda, že jsme spolu.`, [5, 6]],
+  ["Co na tobě miluju", `Miluju na tobě tolik věcí. Jak se o mě staráš, pomáháš mi s botami, navlékáš mi bundu nebo mikinu, hladíš mě, dáváš mi pusinky a říkáš mi hezké věci. Miluju tvoje kytičky a dobrůtky, hlavně když mám svoje dny a chceš mi udělat radost. Miluju naše sleepcally, kino, sushi, procházky a všechny naše společné chvíle. A taky jak ti to vždycky hrozně sluší, můj fešáku. Hahah.`, [7, 8]],
+  ["Naše Vánoce", `Nikdy nezapomenu ani na Vánoce, jak jsem se bála, jestli se ti budou líbit dárečky, které jsem pro tebe připravila, a jak jsem tě pozorovala při rozbalování. Moc jsem si užívala i vyrábění tvého adventního kalendáře. A naše hra ke dvěma měsícům? Ta je tak boží, jako vše ostatní od tebe, jako ty! Protože pro mě znamenala opravdu hodně. ❤️
+
+Chci, abys věděl, že si všímám každé maličkosti, kterou pro mě děláš, a nikdy to neberu jako samozřejmost. Možná ti to neříkám pokaždé, ale opravdu si toho vážím. A doufám, že i ty víš, že tu pro tebe chci být, dělat ti radost, podporovat tě a starat se o tebe stejně, jako se ty staráš o mě.`, [9, 10]],
+  ["Co nás čeká", `Moc se těším na všechno, co nás ještě čeká. Na další rande, výlety, kina, naše blbosti, smích, pusinky, objetí a všechny vzpomínky, které teprve vytvoříme. Chci s tebou zažít ještě tolik věcí a doufám, že se jednou budeme společně dívat na naše staré fotky a vzpomínat na všechno, co jsme spolu prožili. Vím, že ne každý den bude dokonalý, ale přeju si, abychom všechno zvládali spolu a nikdy nezapomněli, jak moc pro sebe znamenáme.
+
+Děkuju ti za to, že jsi právě takový, jaký jsi. Za všechny úsměvy, objetí, pusinky, kytičky, krásná slova a hlavně za to, že mi dáváš tolik důvodů být šťastná. Jsem opravdu vděčná, že jsem ti tehdy napsala, protože kdybych mohla vrátit čas, udělala bych to úplně stejně.
+
+Miluju tě strašně moc, můj miláčku, lásko, broučku a hlavně moje všechno. Jsi pro mě hrozně důležitý a jsem šťastná, že můžu být právě tvoje holka. ❤️
+
+Tvoje Jituš ❤️`, [11, 12]]
 ];
 // ---------- MISE A MAPA ----------
 (() => {
