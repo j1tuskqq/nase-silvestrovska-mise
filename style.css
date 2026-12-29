@@ -1,26 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap');
 * { margin:0; padding:0; box-sizing:border-box; }
-body { min-height:100vh; overflow-x:hidden; color:#dff6ff; text-align:center;
-       font-family:'Exo 2', sans-serif; background:#030712; }
+body { min-height:100vh; overflow-x:hidden; color:#f6efe2; text-align:center;
+       font-family:'Cormorant Garamond', serif; background:#050a18; }
 canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
 main { position:relative; min-height:100vh; display:flex; flex-direction:column;
-       align-items:center; justify-content:center; gap:22px; padding:24px 16px 20vh; }
-h1 { font:400 clamp(2rem, 8vw, 4.6rem)/1.1 'Russo One', sans-serif; text-transform:uppercase;
-     text-shadow:0 0 8px #22d3ee, 0 0 30px #0ea5e9, 4px 4px 0 #f9731688; }
-h1 small { display:block; font-size:.42em; margin-top:10px; color:#fb923c; text-shadow:0 0 14px #f97316; }
-p { font-size:1.15rem; max-width:34ch; text-shadow:0 1px 6px #000; }
-#clock { width:min(260px, 70vw); filter:drop-shadow(0 0 16px #22d3ee88); }
-#clock circle:first-child { fill:#04122bdd; stroke:#22d3ee; stroke-width:4; stroke-dasharray:40 8; }
-#clock circle[fill="#ffd58a"] { fill:#fb923c; }
-#clock line { stroke:#e0faff; }
-#clock line + line { stroke:#22d3ee; }
-#time { display:flex; justify-content:center; gap:8px; margin-top:10px; font-variant-numeric:tabular-nums; }
-#time div { width:76px; padding:10px 0 8px; background:linear-gradient(#0b2447ee, #04101fee);
-            border-top:3px solid #22d3ee; clip-path:polygon(12% 0,100% 0,100% 80%,88% 100%,0 100%,0 20%); }
-#time b { display:block; font:400 2rem 'Russo One', sans-serif; }
-#time span { font-size:.85rem; color:#7dd3fc; }
-button { font:1.4rem 'Russo One', sans-serif; text-transform:uppercase; color:#160800; cursor:pointer;
-         background:linear-gradient(#fdba74, #f97316); border:0; padding:16px 42px;
-         clip-path:polygon(8% 0,100% 0,92% 100%,0 100%); transition:transform .15s; }
-button:hover { transform:scale(1.06); }
-button:focus-visible { outline:3px solid #fff; outline-offset:-7px; }
+       align-items:center; gap:18px; padding:5vh 16px 30vh; }
+h1 { font:700 clamp(1.8rem, 6.5vw, 4rem)/1.2 'Cinzel', serif; letter-spacing:.04em;
+     text-shadow:0 2px 4px #000, 0 0 28px #f5b45a99; }
+h1 small { display:block; font:italic 500 .6em 'Cormorant Garamond', serif; color:#f5c77e; letter-spacing:0; }
+p { font-size:1.3rem; font-style:italic; max-width:32ch; text-shadow:0 1px 8px #000, 0 0 3px #000; }
+#clock { width:min(170px, 42vw); filter:drop-shadow(0 0 14px #f5b45a66); }
+#clock circle:first-child { fill:#050a1899; stroke:#e9b86a; stroke-width:1.5; }
+#time { display:flex; justify-content:center; gap:10px; margin-top:8px; font-variant-numeric:tabular-nums lining-nums; }
+#time div { width:74px; padding:8px 0; border-radius:14px; background:#0a12288c;
+            border:1px solid #e9b86a66; backdrop-filter:blur(6px); }
+#time b { display:block; font:600 1.9rem 'Cinzel', serif; }
+#time span { font-size:1rem; color:#f5c77e; }
+button { font:700 1.15rem 'Cinzel', serif; color:#1b1003; cursor:pointer; padding:15px 38px;
+         border:1px solid #ffe7bd; border-radius:6px; background:linear-gradient(#ffe0a6, #d99a45);
+         box-shadow:0 0 26px #f5b45a77; }
+button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
