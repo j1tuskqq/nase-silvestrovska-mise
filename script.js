@@ -63,6 +63,8 @@ const PSANICKA_MISI = [
   "Poslední pusa roku i první toho dalšího je tvoje."
 ];
 
+// Velký dopis na konec. Přepiš si ho po svém, \n = nový řádek.
+const DOPIS = "Lásko,\n\ndošel jsi až na konec naší mise. Každá hvězda, lampion i přípitek byly jen záminka, jak ti říct, co pro mě znamenáš.\n\nDěkuju za všechny obyčejné dny, které jsou s tebou neobyčejné. Do nového roku si nepřeju nic velkého. Jen tebe vedle sebe.\n\nMiluju tě.";
 // ---------- MISE A MAPA ----------
 (() => {
 const css = document.createElement('style');
@@ -90,7 +92,15 @@ canvas.game{position:static;pointer-events:auto;width:min(320px,100%);height:aut
 .opened .lock{animation:shake .5s}.opened .lock:before{transform:translateY(-10px) rotate(35deg)}
 .opened .cover{transform:translateY(105%) rotate(8deg);opacity:0}
 @keyframes shake{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
-.letter{font-size:1.3rem;min-height:2em}`;
+.letter{font-size:1.3rem;min-height:2em}
+.env{position:relative;width:min(300px,90%);height:190px;margin:30px auto;cursor:pointer;background:#e8cf9a;box-shadow:0 14px 30px #0008;animation:float 2.5s ease-in-out infinite}
+.env:before{content:"";position:absolute;inset:0;background:#b98d4f;clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transition:transform 1s;z-index:1}
+.env .seal{position:absolute;left:calc(50% - 30px);top:88px;width:60px;height:60px;z-index:2;transition:.6s}
+.env.otv{animation:none}.env.otv:before{transform:rotateX(180deg);z-index:0}.env.otv .seal{transform:scale(2.5) rotate(90deg);opacity:0}
+@keyframes float{50%{transform:translateY(-10px)}}
+.dopis{white-space:pre-line;background:#fffaf0;padding:24px 18px;margin:12px auto;font-size:1.3rem;box-shadow:0 8px 24px #0006;animation:out 1.6s ease-out}
+@keyframes out{from{transform:translateY(-90px) scale(.3);opacity:0}}
+.kolaz{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.kolaz img{width:74px;height:74px;object-fit:cover;border:4px solid #fff;transform:rotate(-4deg)}.kolaz img:nth-child(even){transform:rotate(5deg)}`;
 document.head.append(css);
 
 const add = (p, tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; p.append(e); return e; };
@@ -199,8 +209,20 @@ function pulnoc(win) {
       c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.moveTo(160, 195); c.lineTo(160 + Math.sin(a) * 85, 195 - Math.cos(a) * 85); c.stroke(); text(`Zastav o půlnoci: ${n}/3`); },
     down() { if (n < 3 && (a < .25 || a > 6.03)) { spark(160, 95, '#ffd58a', 60, 4); a = 2; if (++n === 3) win(); } } };
 }
+function finale(win) {
+  let k = 0, held, done;
+  return { draw(t) { if (!done) k = held ? Math.min(12, k + .025) : Math.max(0, k - .03);
+      for (let i = 0; i < 12; i++) { const [x, y] = heartPt(i / 12 * 6.283, 8.5); const on = i < k; shape('star', 160 + x, 185 + y, on ? 13 : 7, on ? '#ffd58a' : '#6d7fb5'); }
+      shape('heart', 160, 180, 30 + k * 4 + Math.sin(t / 150) * (held ? 5 : 2), '#ff5d8f');
+      if (held && Math.random() < k / 100) spark(rnd(30,290), rnd(40,320), `hsl(${rnd(0,360)},100%,70%)`, 50, 4);
+      text('Drž srdce a rozsviť všech 12 hvězd'); if (k >= 12 && !done) { done = 1; win(); } },
+    down(p) { held = near(p, 160, 185, 90); }, up() { held = 0; } };
+}
+const POPIS = ['Otáčej karty a najdi všech šest dvojic.', 'Klepej na stoupající lampiony, dokud jich nechytíš deset.', 'Táhni prstem nebo myší po tečkách a rozžhav celé srdce.', 'Drž prst na obrázku, dokud se olovo neroztaví.',
+  'Hýbej sklenicí a pochytej dvanáct padajících hvězd.', 'Klepnutím otáčíš kruhy. Dostaň všechna tři srdce nahoru ke hvězdě.', 'Drž a nalévej, pusť u růžové rysky. Naplň tři skleničky.', 'Klepni na srdce, poslechni melodii a zopakuj ji na zvoncích.',
+  'Klepej na hvězdy od 1 do 10 a nakresli srdce.', 'Klepni ve chvíli, kdy je raketa v kruhu. Pětkrát.', 'Mysli na přání a drž, dokud lampion nevzlétne.', 'Poslední mise. Drž srdce, dokud se nerozsvítí všech dvanáct hvězd. Pak tě čeká něco jen pro tebe.'];
 const MISE = [['Pexeso pod hvězdami', pexeso], ['Lampiony štěstí', lampiony], ['Srdce z prskavky', prskavka], ['Lití olova', olovo], ['Hvězdy do sklenice', sklenice], ['Zámek tří srdcí', zamek],
-  ['Silvestrovský přípitek', pripitek], ['Půlnoční zvonky', zvonky], ['Souhvězdí lásky', souhvezdi], ['Ohňostroj pro nás', rakety], ['Lampion s přáním', prani], ['Poslední úder půlnoci', pulnoc]];
+  ['Silvestrovský přípitek', pripitek], ['Půlnoční zvonky', zvonky], ['Souhvězdí lásky', souhvezdi], ['Ohňostroj pro nás', rakety], ['Lampion s přáním', prani], ['Poslední tajemství', finale]];
 
 // ----- mapa a odemykání -----
 let done = [], admin = false, raf = 0, waiting = [];
@@ -212,7 +234,7 @@ function map() {
   MISE.forEach(([name], i) => {
     const got = done.includes(i), row = add(paper, 'div', '', got ? 'stop done' : 'stop');
     add(row, 'span', i + 1, 'seal'); const info = add(row, 'div'); add(info, 'b', name); const when = add(info, 'div');
-    const b = add(row, 'button', got ? 'Vzpomínka' : 'Hrát'); b.onclick = () => play(i); waiting.push({ i, b, when });
+    const b = add(row, 'button', got ? 'Vzpomínka' : 'Začít misi'); b.onclick = () => got ? play(i) : intro(i); waiting.push({ i, b, when });
   });
   add(paper, 'button', 'Zavřít').onclick = close;
   add(paper, 'button', admin ? 'Vypnout admin' : 'Admin').onclick = () => { if (admin) location.reload(); else if (prompt('Heslo:') === HESLO) { admin = true; map(); } };
@@ -222,8 +244,26 @@ function update() {
   for (const { i, b, when } of waiting) {
     const s = Math.ceil((START.getTime() + i * 3600000 - Date.now()) / 1000), got = done.includes(i);
     b.disabled = !admin && !got && s > 0;
-    when.textContent = got ? 'splněno' : b.disabled ? `zapečetěno ještě ${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min ${s % 60} s` : 'otevřeno!';
+    when.textContent = got ? 'splněno' : b.disabled ? `otevře se v ${(START.getHours() + i) % 24}:00, ještě ${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min ${s % 60} s` : `otevřeno od ${(START.getHours() + i) % 24}:00`;
   }
+}
+function intro(i) {
+  header(MISE[i][0]); add(paper, 'p', POPIS[i]); add(paper, 'p', 'Po splnění se ti odemkne fotka a psaníčko.');
+  add(paper, 'button', 'Jdu na to').onclick = () => play(i);
+  add(paper, 'button', 'Zpět na mapu').onclick = map;
+}
+function envelope() {
+  header('Dopis pro tebe');
+  const env = add(paper, 'div', '', 'env'); add(env, 'span', '♥', 'seal'); const hint = add(paper, 'p', 'Klepni na pečeť');
+  env.onclick = () => {
+    env.onclick = null; env.classList.add('otv'); hint.textContent = '';
+    setTimeout(() => {
+      env.remove(); add(paper, 'div', DOPIS, 'dopis'); const k = add(paper, 'div', '', 'kolaz');
+      for (let n = 1; n <= 12; n++) { const im = add(k, 'img'); im.onerror = () => im.remove(); im.src = `fotky/${n}.jpg`; }
+      add(paper, 'button', 'Zpět na mapu').onclick = map;
+      for (let n = 0; n < 8; n++) setTimeout(() => burst(rnd(0, innerWidth), rnd(40, innerHeight / 2)), n * 450);
+    }, 1300);
+  };
 }
 function play(i) {
   const [name, make] = MISE[i];
@@ -232,6 +272,7 @@ function play(i) {
   const cv = got ? null : add(box, 'canvas', '', 'game');
   const pol = add(box, 'div', '', 'pol'), win = add(pol, 'div', '', 'win'), cover = add(win, 'div', '', 'cover'); add(cover, 'div', '', 'lock');
   const cap = add(pol, 'p', 'tajná fotka'), letter = add(paper, 'p', '', 'letter');
+  if (i === 11 && got) add(paper, 'button', 'Otevřít dopis').onclick = envelope;
   add(paper, 'button', 'Zpět na mapu').onclick = map;
   const reveal = () => {
     const img = document.createElement('img'); img.onerror = () => { img.remove(); win.append(`sem patří fotky/${i + 1}.jpg`); }; img.src = `fotky/${i + 1}.jpg`; win.prepend(img);
@@ -246,7 +287,7 @@ function play(i) {
     if (won) return; won = true; done.push(i);
     if (!admin) try { localStorage.setItem('mise2', JSON.stringify(done)); } catch {}
     spark(160, 180, '#ffd58a', 150, 6);
-    setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); }, 700);
+    setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); if (i === 11) add(paper, 'button', 'Otevřít dopis').onclick = envelope; }, 700);
   });
   const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * 320 / r.width, y:(e.clientY - r.top) * 360 / r.height }; };
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); g.down?.(pos(e)); };
@@ -266,7 +307,13 @@ function play(i) {
 const close = () => { cancelAnimationFrame(raf); ov.classList.remove('on'); };
 const open = () => { map(); ov.classList.add('on'); };
 const btn = add(document.body, 'button', 'Mapa (M)'); btn.id = 'mapBtn'; btn.onclick = open;
-document.getElementById('start').addEventListener('click', () => { if (admin || Date.now() >= START) open(); });
+document.getElementById('start').addEventListener('click', () => {
+  ov.classList.add('on'); header('Jak naše mise funguje');
+  add(paper, 'p', 'Od 12:00 do 23:00 se každou hodinu otevře jedna nová mise, celkem dvanáct.');
+  add(paper, 'p', 'Za každou splněnou misi dostaneš naši fotku a psaníčko. Na konci čeká překvapení.');
+  add(paper, 'p', 'Mapu otevřeš kdykoli klávesou M nebo tlačítkem vpravo dole.');
+  add(paper, 'button', 'Ukaž mapu').onclick = map;
+});
 addEventListener('keydown', e => { if (e.code === 'KeyM') ov.classList.contains('on') ? close() : open(); if (e.code === 'Escape') close(); });
 setInterval(update, 1000);
 })();
