@@ -30,3 +30,15 @@ button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
 #time b { font-size:clamp(1.9rem, 6vw, 2.8rem); line-height:1.1;
           background:linear-gradient(#fff8ea 30%, #f3bd68); -webkit-background-clip:text; background-clip:text; color:transparent; }
 #time span { font-style:italic; letter-spacing:.03em; }
+
+/* menší písmo a prvky, aby byly vidět postavičky */
+main { gap:clamp(6px, 1.2vh, 12px); padding:2vh 12px 38vh; }
+h1 { font-size:clamp(1.3rem, min(5vw, 5vh), 2.4rem); }
+p { font-size:clamp(.95rem, 2.2vh, 1.1rem); max-width:42ch; }
+#clock { width:min(110px, 28vw, 15vh); }
+#label { font-size:1.1rem; }
+#time { gap:6px; margin-top:0; }
+#time div { width:clamp(58px, 17vw, 72px); padding:6px 0; border-radius:12px; }
+#time b { font-size:clamp(1.3rem, min(5vw, 3.5vh), 1.8rem); }
+#time span { font-size:.85rem; }
+button { font-size:1rem; padding:10px 26px; }
