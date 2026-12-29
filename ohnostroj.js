@@ -15,30 +15,51 @@ function resize() {
   l.fillStyle = '#0c1730'; l.beginPath(); l.moveTo(0,hz);
   for (let x = 0; x <= W+20; x += 20) l.lineTo(x, hz - H*.09 - Math.sin(x/170)*H*.035 - Math.sin(x/47)*H*.008);
   l.lineTo(W,hz); l.fill();
-  // město na druhém břehu
-  for (let x = 0; x < W; ) {
-    const w = rnd(10,30), h = rnd(8,H*.075);
-    l.fillStyle = '#060c1c'; l.fillRect(x, hz-h, w, h);
-    for (let i = 3; i < w-3; i += 6)
-      for (let j = 4; j < h-3; j += 7)
-        if (Math.random() < .35) { l.fillStyle = `hsla(${rnd(30,48)},100%,70%,${rnd(.4,1)})`; l.fillRect(x+i, hz-h+j, 2, 3); }
-    x += w;
-  }
+  // město na druhém břehu: dvě řady paneláků
+  const panelaky = (barva, maxH, svit) => {
+    for (let x = rnd(-10,5); x < W; ) {
+      const w = 8 + Math.floor(rnd(3,7))*6, h = 16 + Math.floor(rnd(1, maxH/7))*7, y = hz-h;
+      l.fillStyle = barva; l.fillRect(x, y, w, h);
+      l.fillRect(x+w*.2, y-4, w*.22, 4);                                 // strojovna výtahu
+      if (Math.random() < .4) l.fillRect(x+w*.7, y-12, 1, 12);           // anténa
+      l.fillStyle = 'rgba(150,180,230,.16)'; l.fillRect(x, y, w, 1); l.fillRect(x, y, 1, h);
+      for (let j = 5; j < h-4; j += 7) {
+        l.fillStyle = 'rgba(150,180,230,.08)'; l.fillRect(x, y+j+4, w, 1);  // balkony
+        for (let i = 5; i < w-5; i += 6) {
+          l.fillStyle = Math.random() < svit ? `hsl(${rnd(28,48)} 95% ${rnd(55,80)}%)` : '#121d38';
+          l.fillRect(x+i, y+j, 3, 3);
+        }
+      }
+      x += w + rnd(1,9);
+    }
+  };
+  panelaky('#111c38', H*.12, .18);
+  panelaky('#070d1f', H*.075, .32);
+  // kostelní věž
+  const vx = W*.18, vh = H*.13;
+  l.fillStyle = '#070d1f'; l.fillRect(vx-7, hz-vh, 14, vh);
+  l.beginPath(); l.moveTo(vx-9, hz-vh); l.quadraticCurveTo(vx-2, hz-vh-12, vx, hz-vh-34);
+  l.quadraticCurveTo(vx+2, hz-vh-12, vx+9, hz-vh); l.fill();
+  l.fillStyle = '#ffd58a'; l.beginPath(); l.arc(vx, hz-vh+10, 3, 0, 7); l.fill();
   // molo
   l.fillStyle = '#03060e'; l.beginPath();
   l.moveTo(W*.5-W*.16, H*.93); l.lineTo(W*.5+W*.16, H*.93); l.lineTo(W*.5+W*.3, H); l.lineTo(W*.5-W*.3, H); l.fill();
   couple(W*.5, H*.935, Math.min(W/400, H/720, 1.5));
 }
-// silueta: on a ona, která se o něj opírá
+// silueta zezadu: on ji objímá, ona si o něj opírá hlavu
 function couple(x, y, s) {
   l.save(); l.translate(x,y); l.scale(s,s);
-  l.fillStyle = '#02040a'; l.shadowColor = '#f5b45a'; l.shadowBlur = 7;
-  const body = (cx, w, h) => { l.beginPath(); l.moveTo(cx-w,0);
-    l.bezierCurveTo(cx-w,-h*.7, cx-w*.7,-h, cx,-h); l.bezierCurveTo(cx+w*.7,-h, cx+w,-h*.7, cx+w,0); l.fill(); };
-  const oval = (cx, cy, rx, ry, a) => { l.beginPath(); l.ellipse(cx,cy,rx,ry,a,0,7); l.fill(); };
-  body(-20, 30, 70); body(24, 23, 60);
-  oval(-18,-84, 15,17, .08);                              // jeho hlava
-  oval(8,-73, 13,15, -.4); oval(17,-60, 11,22, -.25);     // její hlava a vlasy
+  l.lineWidth = 2; l.strokeStyle = 'rgba(255,190,110,.75)';          // zlatý odlesk po obrysu
+  const tvar = d => { const p = new Path2D(d); l.stroke(p); l.fillStyle = '#03050c'; l.fill(p); };
+  // on
+  tvar('M-62 0C-61-24-60-50-50-61C-44-67-34-67-31-72L-31-80C-35-83-36-88-36-92C-39-93-39-98-35-98C-37-112-22-117-14-111C-7-107-7-101-9-97C-5-97-6-90-10-91C-11-86-12-83-14-81L-14-73C-10-68 2-66 8-60C16-48 10-22 10 0Z');
+  // ona s dlouhými vlasy
+  tvar('M-4 0C-2-20-1-42 7-54C2-58-7-65-10-76C-14-91-3-101 9-99C22-99 29-88 29-76C30-64 40-56 37-43C35-34 45-29 42-18C47-12 42-5 46 0Z');
+  // jeho paže kolem ní
+  l.lineCap = 'round';
+  const paze = () => { l.beginPath(); l.moveTo(2,-50); l.bezierCurveTo(16,-36,30,-24,47,-17); l.stroke(); };
+  l.lineWidth = 11; paze();
+  l.lineWidth = 8.5; l.strokeStyle = '#03050c'; paze();
   l.restore();
 }
 resize();
