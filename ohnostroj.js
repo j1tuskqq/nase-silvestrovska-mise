@@ -4,6 +4,7 @@ const ctx = canvas.getContext('2d');
 const fx = document.createElement('canvas'), f = fx.getContext('2d');      // ohňostroj
 const land = document.createElement('canvas'), l = land.getContext('2d');  // krajina
 let W, H, hz, dpr, stars, sparks = [], rockets = [], flash = { x:0, y:0, hue:40, a:0 };
+const foto = new Image();   // vaše fotka (my.png)
 const rnd = (a, b) => a + Math.random()*(b-a);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -44,7 +45,10 @@ function resize() {
   // molo
   l.fillStyle = '#03060e'; l.beginPath();
   l.moveTo(W*.5-W*.16, H*.93); l.lineTo(W*.5+W*.16, H*.93); l.lineTo(W*.5+W*.3, H); l.lineTo(W*.5-W*.3, H); l.fill();
-  couple(W*.5, H*.935, Math.min(W/400, H/720, 1.5));
+  if (foto.width) {
+    const vys = H*.2, sir = vys * foto.width / foto.height;
+    l.drawImage(foto, W*.5 - sir/2, H*.94 - vys, sir, vys);
+  } else couple(W*.5, H*.935, Math.min(W/400, H/720, 1.5));
 }
 // silueta zezadu: on ji objímá, ona si o něj opírá hlavu
 function couple(x, y, s) {
@@ -64,6 +68,8 @@ function couple(x, y, s) {
 }
 resize();
 addEventListener('resize', resize);
+foto.onload = resize;
+foto.src = 'my.png';
 
 function burst(x, y) {
   const hue = [40,40,350,205,280,150][Math.floor(rnd(0,6))];
@@ -80,6 +86,28 @@ function seg(p, color, width) {
   const ox = p.x, oy = p.y; p.x += p.vx; p.y += p.vy;
   f.strokeStyle = color; f.lineWidth = width;
   f.beginPath(); f.moveTo(ox,oy); f.lineTo(p.x,p.y); f.stroke();
+}
+// měsíc s krátery (nakreslí se jen jednou)
+const luna = document.createElement('canvas'); luna.width = luna.height = 256;
+(() => {
+  const m = luna.getContext('2d');
+  m.beginPath(); m.arc(128,128,126,0,7); m.clip();
+  const g = m.createRadialGradient(95,90,10,128,128,135);
+  g.addColorStop(0,'#fffdf4'); g.addColorStop(.7,'#eadfc4'); g.addColorStop(1,'#a99c86');
+  m.fillStyle = g; m.fillRect(0,0,256,256);
+  const skvrna = (x, y, r, barva) => { const s = m.createRadialGradient(x,y,0,x,y,r);
+    s.addColorStop(0,barva); s.addColorStop(1,'transparent'); m.fillStyle = s; m.fillRect(x-r,y-r,r*2,r*2); };
+  [[90,80,45],[150,70,32],[165,125,40],[80,150,30],[125,110,28]].forEach(([x,y,r]) => skvrna(x,y,r,'rgba(110,105,100,.45)'));
+  for (let i = 0; i < 90; i++) {
+    const x = rnd(10,246), y = rnd(10,246), r = rnd(2,9);
+    skvrna(x, y, r, 'rgba(100,92,80,.35)'); skvrna(x+r*.4, y+r*.4, r*.7, 'rgba(255,255,245,.35)');
+  }
+})();
+function mesic(x, y, r) {
+  const z = ctx.createRadialGradient(x,y,r*.8,x,y,r*6);
+  z.addColorStop(0,'rgba(255,232,190,.35)'); z.addColorStop(1,'transparent');
+  ctx.fillStyle = z; ctx.fillRect(x-r*6,y-r*6,r*12,r*12);
+  ctx.drawImage(luna, x-r, y-r, r*2, r*2);
 }
 function draw(t) {
   // světelné stopy pomalu mizí
@@ -107,9 +135,7 @@ function draw(t) {
   ctx.globalAlpha = 1;
   const glow = (x, y, r, color) => { const g = ctx.createRadialGradient(x,y,0,x,y,r);
     g.addColorStop(0,color); g.addColorStop(1,'transparent'); ctx.fillStyle = g; ctx.fillRect(x-r,y-r,r*2,r*2); };
-  const mx = W*.85, my = H*.1, mr = Math.min(26, W*.05);
-  glow(mx, my, mr*5, 'rgba(255,235,200,.22)');
-  ctx.fillStyle = '#fbeed2'; ctx.beginPath(); ctx.arc(mx,my,mr,0,7); ctx.fill();
+  mesic(W*.83, H*.11, Math.min(36, W*.075));
   // voda
   const water = ctx.createLinearGradient(0,hz,0,H);
   water.addColorStop(0,'#27274a'); water.addColorStop(1,'#030713');
