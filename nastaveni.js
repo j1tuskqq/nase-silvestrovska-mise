@@ -2,12 +2,12 @@
 const TEXTY = {
   nazev:    "Naše silvestrovská mise",
   podnazev: "než odbije půlnoc",
-  uvod:     "Josífku, každá hodina pro tebe schovává úkol, fotku a kousek mého srdce.",
-  tlacitko: "Začít naši noc",
-  predStartem: "Ještě chviličku. První hodina se otevře 31. 12. ve 12:00.",
-  poStartu:    "První úkol už brzy přibude.",
-  odpocet:  "Do nového roku zbývá",
-  novyRok:  "Šťastný nový rok, lásko!"
+  uvod:     "Josífku, dnes večer máme tajnou misi. Každá hodina ti odemkne úkol, naši fotku a kousek mého srdce.",
+  tlacitko: "Začít naši misi",
+  predStartem: "Vydrž, lásko. Mise začíná 31. 12. ve 12:00.",
+  poStartu:    "Mise běží! První úkol už brzy přibude.",
+  odpocet:  "Do našeho nového roku zbývá",
+  novyRok:  "Šťastný nový rok, lásko! Miluju tě."
 };
 // rok, měsíc (0 = leden, 11 = prosinec), den, hodina, minuta
 const START = new Date(2026, 11, 31, 12, 0);

@@ -31,15 +31,18 @@ function tick() {
 
   const left = Math.max(0, Math.floor((END - now) / 1000));
   document.getElementById('label').textContent = left ? TEXTY.odpocet : TEXTY.novyRok;
-  const parts = [[Math.floor(left/86400),'dní'], [Math.floor(left/3600)%24,'hodin'],
-                 [Math.floor(left/60)%60,'minut'], [left%60,'vteřin']];
-  document.getElementById('time').innerHTML = parts.map(([n, name]) =>
-    `<div><b>${String(n).padStart(2,'0')}</b><span>${name}</span></div>`).join('');
+  const parts = [[Math.floor(left/86400),'den','dny','dní'], [Math.floor(left/3600)%24,'hodina','hodiny','hodin'],
+                 [Math.floor(left/60)%60,'minuta','minuty','minut'], [left%60,'vteřina','vteřiny','vteřin']];
+  document.getElementById('time').innerHTML = parts.map(([n, jedna, dve, pet]) =>
+    `<div><b>${String(n).padStart(2,'0')}</b><span>${n === 1 ? jedna : n > 1 && n < 5 ? dve : pet}</span></div>`).join('');
 }
 tick();
 setInterval(tick, 1000);
 
 document.getElementById('start').onclick = () => {
-  document.getElementById('msg').textContent = new Date() < START ? TEXTY.predStartem : TEXTY.poStartu;
+  document.getElementById('msg').textContent = new Date() < START
+    ? TEXTY.predStartem
+    : TEXTY.poStartu;
   burst(innerWidth/2, innerHeight/3);
 };
+

@@ -20,3 +20,13 @@ button { font:700 1.15rem 'Cinzel', serif; color:#1b1003; cursor:pointer; paddin
          border:1px solid #ffe7bd; border-radius:6px; background:linear-gradient(#ffe0a6, #d99a45);
          box-shadow:0 0 26px #f5b45a77; }
 button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+
+/* hezčí odpočet */
+#label { font-size:1.5rem; color:#ffe2ad; }
+#time { gap:clamp(6px, 2vw, 14px); }
+#time div { width:clamp(72px, 20vw, 100px); padding:12px 0 10px; border-radius:18px;
+            border:1px solid #f3cd8a99; background:linear-gradient(160deg, #1b2a55cc, #070d22dd);
+            box-shadow:0 8px 22px #0008, 0 0 18px #f5b45a44, inset 0 1px 0 #ffffff33; }
+#time b { font-size:clamp(1.9rem, 6vw, 2.8rem); line-height:1.1;
+          background:linear-gradient(#fff8ea 30%, #f3bd68); -webkit-background-clip:text; background-clip:text; color:transparent; }
+#time span { font-style:italic; letter-spacing:.03em; }
