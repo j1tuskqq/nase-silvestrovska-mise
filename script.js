@@ -67,215 +67,206 @@ const PSANICKA_MISI = [
 (() => {
 const css = document.createElement('style');
 css.textContent = `
-#mapBtn{position:fixed;right:12px;bottom:12px;z-index:20;padding:10px 16px}
-.ov{position:fixed;inset:0;z-index:30;background:#000a;display:none;place-items:center;padding:12px}
-.ov.on{display:grid}
-.paper{width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px 16px;color:#46301a;border-radius:8px;
- background:radial-gradient(circle,#f6e7bf 55%,#c9a468);box-shadow:inset 0 0 40px #7a521f99,0 10px 30px #000;animation:roll .7s ease-out}
-@keyframes roll{from{transform:scaleY(.05)}}
-.paper h2{font-family:Cinzel,serif;margin-bottom:10px}
-.paper p{text-shadow:none;margin:8px auto;font-size:1.15rem}
-.row{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 0;border-top:2px dashed #8a6a3a}
-.row>div{flex:1}
-.row img,.big{width:64px;height:64px;object-fit:cover;border:4px solid #fff;box-shadow:0 2px 6px #0006;transform:rotate(-4deg)}
-.big{width:min(240px,70vw);height:auto}
-.paper button{font-size:.95rem;padding:8px 14px;margin:4px}
-.paper button:disabled{opacity:.5}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.grid button{margin:0;padding:0;height:62px;font-size:1.7rem}
-.area{position:relative;height:300px}
-.area button{position:absolute;background:none;border:0;box-shadow:none;font-size:2.2rem;padding:0;margin:0;transition:left .8s,top .8s}
-.paper input{display:block;width:100%;margin:6px 0;padding:8px;font:1.1rem serif}`;
+#mapBtn{position:fixed;right:12px;bottom:12px;z-index:20;padding:10px 18px}
+.ov{position:fixed;inset:0;z-index:30;background:#02040ce6;display:none;overflow:auto;padding:14px}.ov.on{display:flex}
+.paper{margin:auto;width:min(720px,100%);padding:22px 16px;color:#4a2f17;border-radius:6px;animation:roll .9s cubic-bezier(.2,.8,.2,1);
+ background:radial-gradient(ellipse,#f8ebc6 50%,#d2ac6c);box-shadow:inset 0 0 60px #6b441799,0 20px 50px #000}
+@keyframes roll{from{clip-path:inset(48% 0);transform:rotate(-2deg)}to{clip-path:inset(0)}}
+.paper h2{font:700 1.6rem Cinzel,serif;margin-bottom:12px}.paper p{text-shadow:none;margin:8px auto}
+.stop{display:flex;align-items:center;gap:12px;width:88%;margin:0 0 14px;padding:8px;text-align:left;border-bottom:3px dashed #9a6b35}
+.stop:nth-of-type(even){margin-left:12%}.stop div{flex:1}
+.seal{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#ffe9c4;font:700 1.1rem Cinzel,serif;background:radial-gradient(circle at 35% 30%,#c8404f,#6e0f1e);box-shadow:0 3px 6px #0007}
+.done .seal{background:radial-gradient(circle at 35% 30%,#e8c56a,#8a6414)}
+.paper button{font-size:.95rem;padding:9px 16px;margin:5px}.paper button:disabled{opacity:.4}
+.play{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center}
+canvas.game{position:static;pointer-events:auto;width:min(320px,100%);height:auto;border-radius:14px;touch-action:none;box-shadow:0 8px 24px #0008}
+.pol{position:relative;width:210px;padding:10px 10px 38px;background:#fffaf0;box-shadow:0 8px 20px #0007;transform:rotate(3deg)}
+.win{width:100%;aspect-ratio:4/5;background:#1a1430;position:relative;overflow:hidden;display:grid;place-items:center;color:#f5c77e}
+.win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:dev 3s forwards}
+@keyframes dev{from{filter:blur(22px) brightness(3) sepia(1);transform:scale(1.3)}}
+.cover{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#4b1530 0 14px,#3a0f26 14px 28px);transition:transform 1s 1s,opacity 1s 1s}
+.lock{width:56px;height:46px;border-radius:8px;background:linear-gradient(#ffe0a6,#b7802f);position:relative}
+.lock:before{content:"";position:absolute;left:10px;bottom:40px;width:24px;height:28px;border:6px solid #e9c077;border-bottom:0;border-radius:20px 20px 0 0;transform-origin:100% 100%;transition:.6s}
+.opened .lock{animation:shake .5s}.opened .lock:before{transform:translateY(-10px) rotate(35deg)}
+.opened .cover{transform:translateY(105%) rotate(8deg);opacity:0}
+@keyframes shake{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.letter{font-size:1.3rem;min-height:2em}`;
 document.head.append(css);
 
-const add = (parent, tag, text = '', cls = '') => {
-  const e = document.createElement(tag);
-  e.textContent = text; e.className = cls; parent.append(e); return e;
-};
-const mix = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-let done = [];
-try { done = JSON.parse(localStorage.getItem('mise')) || []; } catch {}
-let admin = false;
-let timers = [];
-const stop = () => { timers.forEach(clearInterval); timers = []; };
+const add = (p, tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; p.append(e); return e; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const near = (p, x, y, r) => Math.hypot(p.x - x, p.y - y) < r;
+let c, parts = [];
 
-// ----- hry -----
-function pexeso(box, win) {
-  const g = add(box, 'div', '', 'grid');
-  let first, lock, found = 0;
-  mix([...'🥂🎆❤️🍀🌙💋'.match(/\p{Emoji_Presentation}|❤️/gu).flatMap(x => [x, x])]).forEach(s => {
-    const b = add(g, 'button', '?');
-    b.onclick = () => {
-      if (lock || b.textContent !== '?') return;
-      b.textContent = s;
-      if (!first) { first = b; return; }
-      if (first.textContent === s) { first = null; if (++found === 6) win(); return; }
-      lock = true;
-      setTimeout(() => { b.textContent = first.textContent = '?'; first = null; lock = false; }, 700);
-    };
-  });
+// ----- kreslení -----
+const circle = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+const text = (s, x = 160, y = 28) => { c.fillStyle = '#ffe2ad'; c.font = '600 17px Cinzel, serif'; c.textAlign = 'center'; c.fillText(s, x, y); };
+const heartPt = (t, s) => [16 * Math.sin(t) ** 3 * s, -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * s];
+function shape(type, x, y, s, col) {
+  c.save(); c.translate(x, y); c.fillStyle = c.strokeStyle = col; c.lineWidth = s / 6; c.shadowColor = col; c.shadowBlur = 12; c.beginPath();
+  if (type === 'heart') for (let t = 0; t < 6.3; t += .1) c.lineTo(...heartPt(t, s / 17));
+  if (type === 'star') for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .45 : s, a = i * Math.PI / 5; c.lineTo(Math.sin(a) * r, -Math.cos(a) * r); }
+  if (type === 'moon') { c.arc(0, 0, s, .5, 5.8); c.quadraticCurveTo(-s * .5, 0, s * .88, s * .48); }
+  if (type === 'bell') { c.moveTo(-s, s * .6); c.quadraticCurveTo(-s * .5, s * .3, -s * .6, -s * .3); c.arc(0, -s * .3, s * .6, Math.PI, 0); c.quadraticCurveTo(s * .5, s * .3, s, s * .6); c.arc(0, s * .7, s * .25, 0, Math.PI); }
+  if (type === 'glass') { c.moveTo(-s * .5, -s); c.lineTo(s * .5, -s); c.quadraticCurveTo(s * .5, s * .2, 0, s * .2); c.quadraticCurveTo(-s * .5, s * .2, -s * .5, -s); c.rect(-s * .06, s * .1, s * .12, s * .8); c.rect(-s * .4, s * .85, s * .8, s * .12); }
+  if (type === 'clover') for (let i = 0; i < 4; i++) { c.moveTo(0, 0); const a = i * Math.PI / 2; c.arc(Math.cos(a) * s * .5, Math.sin(a) * s * .5, s * .45, 0, 7); }
+  if (type === 'lantern') { c.moveTo(-s * .7, -s * .6); c.quadraticCurveTo(0, -s * 1.5, s * .7, -s * .6); c.lineTo(s * .45, s * .8); c.lineTo(-s * .45, s * .8); }
+  c.fill(); c.restore();
 }
-// klikni na všechny (volitelně se hýbou)
-const tap = (from, to, n, moving) => (box, win) => {
-  const a = add(box, 'div', '', 'area');
-  let left = n;
-  for (let i = 0; i < n; i++) {
-    const b = add(a, 'button', from);
-    const place = () => { b.style.left = Math.random() * 85 + '%'; b.style.top = Math.random() * 82 + '%'; };
-    place();
-    if (moving) timers.push(setInterval(place, 1200));
-    b.onclick = () => {
-      if (b.dataset.hit) return;
-      b.dataset.hit = 1; b.textContent = to;
-      if (!--left) win();
-    };
-  }
-};
-const hold = (icon, sec) => (box, win) => {
-  const b = add(box, 'button', icon + ' drž');
-  const info = add(box, 'p', `Drž ${sec} vteřin.`);
-  let t, n = 0;
-  const end = () => { clearInterval(t); n = 0; info.textContent = `Drž ${sec} vteřin.`; };
-  b.style.touchAction = 'none';
-  b.oncontextmenu = e => e.preventDefault();
-  b.onpointerdown = () => {
-    end();
-    t = setInterval(() => { info.textContent = '✨'.repeat(++n); if (n >= sec) { clearInterval(t); win(); } }, 1000);
-    timers.push(t);
-  };
-  b.onpointerup = b.onpointerleave = b.onpointercancel = () => { if (n < sec) end(); };
-};
-// klikej ve správném pořadí
-const order = items => (box, win) => {
-  let i = 0;
-  const out = add(box, 'p', '…');
-  mix(items.map((s, k) => [s, k])).forEach(([s]) => {
-    const b = add(box, 'button', s);
-    b.onclick = () => {
-      if (s !== items[i]) return;
-      b.disabled = true; out.textContent = items.slice(0, ++i).join(' ');
-      if (i === items.length) win();
-    };
-  });
-};
-function clover(box, win) {
-  const g = add(box, 'div', '', 'grid');
-  mix([...Array(23).fill('☘️'), '🍀']).forEach(s => add(g, 'button', s).onclick = () => { if (s === '🍀') win(); });
-}
-function memory(box, win) {
-  const icons = ['❤️', '⭐', '🥂', '🎆'];
-  const seq = Array.from({ length: 5 }, () => icons[Math.random() * 4 | 0]);
-  const out = add(box, 'p', 'Zapamatuj si pořadí.');
-  let i = 0, ready = false;
-  const show = () => {
-    ready = false; i = 0; out.textContent = seq.join(' ');
-    setTimeout(() => { out.textContent = 'Teď ty!'; ready = true; }, 3500);
-  };
-  add(box, 'button', 'Ukaž').onclick = show;
-  icons.forEach(s => add(box, 'button', s).onclick = () => {
-    if (!ready) return;
-    if (s !== seq[i]) { ready = false; out.textContent = 'Skoro! Dej znovu Ukaž.'; return; }
-    if (++i === seq.length) win();
-  });
-}
-function wishes(box, win) {
-  const inputs = [1, 2, 3].map(n => { const e = add(box, 'input'); e.placeholder = `${n}. přání pro nás`; return e; });
-  add(box, 'button', 'Zapečetit přání').onclick = () => {
-    if (!inputs.every(e => e.value.trim())) return;
-    if (!admin) try { localStorage.setItem('prani', JSON.stringify(inputs.map(e => e.value))); } catch {}
-    win();
-  };
-}
+const spark = (x, y, col = '#ffd58a', n = 20, v = 3) => { for (let i = 0; i < n; i++) parts.push({ x, y, vx:rnd(-v, v), vy:rnd(-v, v), a:1, col }); };
 
-const MISE = [
-  ['Pexeso', 'Najdi všechny dvojice.', pexeso],
-  ['Prskavky', 'Zapal všechny prskavky.', tap('🕯️', '🎇', 8)],
-  ['Lov na srdíčka', 'Chyť všechna srdíčka.', tap('💗', '✅', 7, true)],
-  ['Lití olova', 'Roztav olovo a zjisti, co nás čeká: srdce, tedy rok plný lásky.', hold('🔥', 5)],
-  ['Tajné slovo', 'Poskládej slovo po písmenkách.', order([...'POLIBEK'])],
-  ['Čtyřlístek', 'Najdi ten jeden pro štěstí.', clover],
-  ['Ohňostroj', 'Odpal všechny rakety.', tap('🚀', '🎆', 10)],
-  ['Přípitek', 'Popraskej bublinky.', tap('🫧', '🥂', 12, true)],
-  ['Paměť lásky', 'Zopakuj pořadí.', memory],
-  ['Tři přání', 'Napiš, co si přeješ pro nás dva.', wishes],
-  ['Souhvězdí', 'Seřaď hvězdy od 1 do 8.', order(['⭐1','⭐2','⭐3','⭐4','⭐5','⭐6','⭐7','⭐8'])],
-  ['Poslední pusa', 'Drž srdce a přijď si pro pusu.', hold('❤️', 10)]
-];
-
-// ----- mapa -----
-const ov = add(document.body, 'div', '', 'ov');
-const paper = add(ov, 'div', '', 'paper');
-const opens = i => new Date(START.getTime() + i * 3600000);
-let waiting = [];
-
-function photo(parent, i, cls) {
-  const img = add(parent, 'img', '', cls);
-  img.alt = 'naše fotka';
-  img.onerror = () => img.remove();
-  img.src = `fotky/${i + 1}.jpg`;
+// ----- hry (každá zvlášť) -----
+function lampiony(win) {
+  let n = 0; const L = Array.from({length:6}, () => ({ x:rnd(30,290), y:rnd(80,400), v:rnd(.6,1.4) }));
+  return { draw() { for (const l of L) { l.y -= l.v; if (l.y < -30) l.y = 390; shape('lantern', l.x + Math.sin(l.y / 30) * 8, l.y, 22, '#ff9d4d'); } text(`Lampiony: ${n}/10`); },
+    down(p) { for (const l of L) if (near(p, l.x, l.y, 30)) { spark(l.x, l.y); l.y = 390; l.x = rnd(30,290); if (++n === 10) win(); } } };
 }
-function header(title) {
-  stop(); waiting = []; paper.innerHTML = '';
-  add(paper, 'h2', title);
+function prskavka(win) {
+  const P = Array.from({length:50}, (_, i) => { const [x, y] = heartPt(i / 50 * 6.283, 8); return { x:160 + x, y:180 + y }; }); let held;
+  const go = p => { if (!held) return; spark(p.x, p.y, '#fff3b0', 5); for (const q of P) if (near(p, q.x, q.y, 18)) q.on = 1; if (P.every(q => q.on)) win(); };
+  return { draw() { for (const q of P) circle(q.x, q.y, q.on ? 6 : 3, q.on ? '#ffb347' : '#ffffff55'); text('Obkresli srdce prskavkou'); },
+    down(p) { held = 1; go(p); }, move:go, up() { held = 0; } };
 }
+function sklenice(win) {
+  let x = 160, n = 0; const s = { x:160, y:0 };
+  return { draw() { s.y += 2.6 + n * .15; if (near(s, x, 310, 36)) { n++; spark(x, 300); s.y = 400; if (n === 12) win(); }
+      if (s.y > 370) { s.y = 40; s.x = rnd(30,290); } shape('star', s.x, s.y, 14, '#ffe27a');
+      c.strokeStyle = '#bfe3ff'; c.lineWidth = 3; c.strokeRect(x - 28, 290, 56, 60); c.fillStyle = '#ffe27a66'; c.fillRect(x - 26, 348 - n * 4.5, 52, n * 4.5); text(`Chyť hvězdy: ${n}/12`); },
+    down(p) { x = p.x; }, move(p) { x = p.x; } };
+}
+function olovo(win) {
+  let k = 0, held;
+  return { draw(t) { if (held && k < 1) { k += .005; spark(160 + rnd(-40,40), 280, '#ff7a2f', 1); if (k >= 1) win(); }
+      c.fillStyle = '#cfd8e6'; c.shadowColor = '#ff8c3a'; c.shadowBlur = 30 * k; c.beginPath();
+      for (let a = 0; a < 6.3; a += .1) { const [x, y] = heartPt(a, 6), r = 50 + Math.sin(a * 5 + t / 200) * 14; c.lineTo(160 + x * k + Math.sin(a) * r * (1 - k), 180 + y * k - Math.cos(a) * r * (1 - k)); }
+      c.fill(); c.shadowBlur = 0; text(k < 1 ? 'Drž prst a roztav olovo' : 'Vyšlo ti srdce!'); },
+    down() { held = 1; }, up() { held = 0; } };
+}
+function souhvezdi(win) {
+  const P = Array.from({length:10}, (_, i) => { const [x, y] = heartPt(i / 10 * 6.283, 8); return [160 + x, 180 + y]; }); let n = 0;
+  return { draw() { c.strokeStyle = '#ffd58a'; c.lineWidth = 2; c.beginPath(); P.slice(0, n).forEach(p => c.lineTo(...p)); if (n === 10) c.closePath(); c.stroke();
+      P.forEach(([x, y], i) => { shape('star', x, y, 9, i < n ? '#ffd58a' : '#8fa8e0'); text(i + 1, x, y + 24); }); text('Spoj hvězdy po číslech'); },
+    down(p) { if (n < 10 && near(p, ...P[n], 24)) { spark(...P[n]); if (++n === 10) win(); } } };
+}
+function zamek(win) {
+  const R = [125, 90, 55], a = R.map(() => 1 + Math.random() * 7 | 0); let turns = 0, done;
+  return { draw() { R.forEach((r, i) => { c.strokeStyle = ['#e9b86a','#ff9ec4','#9fd0ff'][i]; c.lineWidth = 22; c.beginPath(); c.arc(160, 190, r, 0, 7); c.stroke();
+        const q = a[i] * Math.PI / 4; shape('heart', 160 + Math.sin(q) * r, 190 - Math.cos(q) * r, 13, '#fff'); });
+      shape('star', 160, 46, 10, '#ffd58a'); text('Otoč všechna srdce nahoru'); },
+    down(p) { const d = Math.hypot(p.x - 160, p.y - 190), i = R.findIndex(r => Math.abs(d - r) < 17); if (done || i < 0) return; a[i] = (a[i] + 1) % 8; turns++; if (a.every(v => !v)) { done = 1; win(); } } };
+}
+function pripitek(win) {
+  let k = 0, n = 0, held, msg = 'Drž a nalij po rysku';
+  return { draw() { if (held) k = Math.min(1, k + .008); c.fillStyle = '#f4d475'; const h = k * 180; c.fillRect(110, 280 - h, 100, h);
+      for (let i = 0; i < 8 && k > .1; i++) circle(rnd(115,205), rnd(280 - h, 280), 2, '#fff8');
+      c.strokeStyle = '#dff1ff'; c.lineWidth = 4; c.strokeRect(108, 90, 104, 192); c.fillStyle = '#ff7aa8'; c.fillRect(96, 135, 128, 3); text(msg); text(`${n}/3 skleniček`, 160, 330); },
+    down() { if (n < 3) { held = 1; k = 0; } },
+    up() { if (!held) return; held = 0; if (Math.abs(k - .8) < .07) { n++; spark(160, 135); msg = 'Přesně!'; if (n === 3) win(); } else msg = k < .8 ? 'Málo, zkus znovu' : 'Přeteklo! Znovu'; } };
+}
+function rakety(win) {
+  let y = 360, x = 160, n = 0;
+  return { draw() { if (n < 5) y -= 3.2 + n * .5; if (y < 0) { y = 370; x = rnd(50,270); }
+      c.strokeStyle = '#ffd58a'; c.lineWidth = 3; c.beginPath(); c.arc(x, 120, 30, 0, 7); c.stroke(); spark(x, y + 12, '#ff9d4d', 1, 1); shape('star', x, y, 12, '#fff'); text(`Odpal v kruhu: ${n}/5`); },
+    down() { if (n < 5 && Math.abs(y - 120) < 30) { spark(x, y, `hsl(${rnd(0,360)},100%,70%)`, 120, 5); y = 370; x = rnd(50,270); if (++n === 5) win(); } } };
+}
+function zvonky(win) {
+  const P = [[90,130],[230,130],[90,270],[230,270]], col = ['#ff7aa8','#ffd58a','#8fd0ff','#9be38f'];
+  const seq = Array.from({length:5}, () => Math.random() * 4 | 0); let i = 0, start = 0, lit = -1, until = 0, now = 0, ok = false, ac;
+  const ring = k => { lit = k; until = now + 350; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = [523,659,784,988][k]; g.gain.setValueAtTime(.2, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .5); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .5); } catch {} };
+  let step = -1;
+  return { draw(t) { now = t; if (start) { const s = Math.floor((t - start) / 600); if (s !== step && s < 5) ring(seq[step = s]); if (s >= 5) { start = 0; ok = true; } }
+      P.forEach(([x, y], k) => shape('bell', x, y, t < until && lit === k ? 48 : 38, col[k])); shape('heart', 160, 200, 20, '#fff'); text(ok ? `Zopakuj: ${i}/5` : 'Klepni na srdce a poslouchej'); },
+    down(p) { if (near(p, 160, 200, 30)) { start = now; step = -1; i = 0; ok = false; return; } const k = P.findIndex(q => near(p, ...q, 48)); if (!ok || k < 0) return; ring(k);
+      if (seq[i] !== k) { ok = false; return; } if (++i === 5) { ok = false; win(); } } };
+}
+function pexeso(win) {
+  const ic = ['heart','star','moon','bell','glass','clover'];
+  const K = [...ic, ...ic].map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v], i) => ({ v, x:8 + i % 4 * 78, y:45 + (i / 4 | 0) * 103 }));
+  let open = [], n = 0;
+  return { draw() { for (const k of K) { const up = k.found || open.includes(k); c.fillStyle = up ? '#24345f' : '#7a1f3d'; c.fillRect(k.x, k.y, 70, 94); c.strokeStyle = '#e9b86a'; c.lineWidth = 2; c.strokeRect(k.x + 4, k.y + 4, 62, 86); shape(up ? k.v : 'star', k.x + 35, k.y + 47, up ? 22 : 7, up ? '#ffd58a' : '#e9b86a'); } text('Najdi dvojice'); },
+    down(p) { const k = K.find(k => p.x > k.x && p.x < k.x + 70 && p.y > k.y && p.y < k.y + 94); if (!k || k.found || open.length > 1 || open.includes(k)) return; open.push(k); if (open.length < 2) return;
+      const [a, b] = open; if (a.v === b.v) { a.found = b.found = 1; open = []; if (++n === 6) win(); } else setTimeout(() => open = [], 800); } };
+}
+function prani(win) {
+  let k = 0, held, done;
+  return { draw() { if (!done) k = held ? Math.min(1, k + .007) : Math.max(0, k - .01); if (k === 1 && !done) { done = 1; win(); }
+      shape('lantern', 160, done ? Math.max(70, (this.y -= 1.5)) : 250, 40 + k * 20, `hsl(28,100%,${30 + k * 35}%)`); text('Mysli na přání pro nás'); text('a drž, dokud lampion nevzlétne', 160, 52); }, y:250,
+    down() { held = 1; }, up() { held = 0; } };
+}
+function pulnoc(win) {
+  let a = 2, n = 0;
+  return { draw() { if (n < 3) a = (a + .035 + n * .012) % 6.283; circle(160, 195, 120, '#101a3c'); for (let i = 0; i < 12; i++) circle(160 + Math.sin(i * .5236) * 100, 195 - Math.cos(i * .5236) * 100, i ? 4 : 10, i ? '#8fa8e0' : '#ffd58a');
+      c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.moveTo(160, 195); c.lineTo(160 + Math.sin(a) * 85, 195 - Math.cos(a) * 85); c.stroke(); text(`Zastav o půlnoci: ${n}/3`); },
+    down() { if (n < 3 && (a < .25 || a > 6.03)) { spark(160, 95, '#ffd58a', 60, 4); a = 2; if (++n === 3) win(); } } };
+}
+const MISE = [['Pexeso pod hvězdami', pexeso], ['Lampiony štěstí', lampiony], ['Srdce z prskavky', prskavka], ['Lití olova', olovo], ['Hvězdy do sklenice', sklenice], ['Zámek tří srdcí', zamek],
+  ['Silvestrovský přípitek', pripitek], ['Půlnoční zvonky', zvonky], ['Souhvězdí lásky', souhvezdi], ['Ohňostroj pro nás', rakety], ['Lampion s přáním', prani], ['Poslední úder půlnoci', pulnoc]];
+
+// ----- mapa a odemykání -----
+let done = [], admin = false, raf = 0, waiting = [];
+try { done = JSON.parse(localStorage.getItem('mise2')) || []; } catch {}
+const ov = add(document.body, 'div', '', 'ov'), paper = add(ov, 'div', '', 'paper');
+const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; add(paper, 'h2', t); };
 function map() {
-  header('🗺️ Mapa naší mise');
+  header('Mapa naší mise');
   MISE.forEach(([name], i) => {
-    const row = add(paper, 'div', '', 'row');
-    const info = add(row, 'div');
-    add(info, 'b', `${done.includes(i) ? '✅' : '📍'} ${i + 1}. ${name}`);
-    const when = add(info, 'div');
-    if (done.includes(i)) photo(row, i);
-    const b = add(row, 'button', done.includes(i) ? 'Psaníčko' : 'Hrát');
-    b.onclick = () => done.includes(i) ? reward(i) : play(i);
-    waiting.push({ i, b, when });
+    const got = done.includes(i), row = add(paper, 'div', '', got ? 'stop done' : 'stop');
+    add(row, 'span', i + 1, 'seal'); const info = add(row, 'div'); add(info, 'b', name); const when = add(info, 'div');
+    const b = add(row, 'button', got ? 'Vzpomínka' : 'Hrát'); b.onclick = () => play(i); waiting.push({ i, b, when });
   });
   add(paper, 'button', 'Zavřít').onclick = close;
-  add(paper, 'button', admin ? 'Vypnout admin' : '🔑 Admin').onclick = () => {
-    if (admin) { location.reload(); return; }
-    if (prompt('Heslo:') === HESLO) { admin = true; map(); }
-  };
+  add(paper, 'button', admin ? 'Vypnout admin' : 'Admin').onclick = () => { if (admin) location.reload(); else if (prompt('Heslo:') === HESLO) { admin = true; map(); } };
   update();
 }
 function update() {
-  waiting.forEach(({ i, b, when }) => {
-    const s = Math.ceil((opens(i) - Date.now()) / 1000);
-    const locked = !admin && s > 0 && !done.includes(i);
-    b.disabled = locked;
-    when.textContent = done.includes(i) ? 'splněno' : !locked ? 'otevřeno!' :
-      `🔒 za ${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min ${s % 60} s`;
-  });
+  for (const { i, b, when } of waiting) {
+    const s = Math.ceil((START.getTime() + i * 3600000 - Date.now()) / 1000), got = done.includes(i);
+    b.disabled = !admin && !got && s > 0;
+    when.textContent = got ? 'splněno' : b.disabled ? `zapečetěno ještě ${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min ${s % 60} s` : 'otevřeno!';
+  }
 }
 function play(i) {
-  const [name, text, game] = MISE[i];
-  header(name); add(paper, 'p', text);
+  const [name, make] = MISE[i];
+  header(name); parts = [];
+  const box = add(paper, 'div', '', 'play'), got = done.includes(i);
+  const cv = got ? null : add(box, 'canvas', '', 'game');
+  const pol = add(box, 'div', '', 'pol'), win = add(pol, 'div', '', 'win'), cover = add(win, 'div', '', 'cover'); add(cover, 'div', '', 'lock');
+  const cap = add(pol, 'p', 'tajná fotka'), letter = add(paper, 'p', '', 'letter');
+  add(paper, 'button', 'Zpět na mapu').onclick = map;
+  const reveal = () => {
+    const img = document.createElement('img'); img.onerror = () => { img.remove(); win.append(`sem patří fotky/${i + 1}.jpg`); }; img.src = `fotky/${i + 1}.jpg`; win.prepend(img);
+    pol.className = 'pol opened'; cap.textContent = 'Odemčeno!';
+    let n = 0; const s = PSANICKA_MISI[i];
+    const type = () => { letter.textContent = s.slice(0, ++n); if (n < s.length) setTimeout(type, 55); }; setTimeout(type, 1800);
+  };
+  if (got) return reveal();
+  cv.width = 320; cv.height = 360; const ctx = cv.getContext('2d'); c = ctx;
   let won = false;
-  game(add(paper, 'div'), () => {
-    if (won) return;
-    won = true;
-    done.push(i);
-    if (!admin) try { localStorage.setItem('mise', JSON.stringify(done)); } catch {}
-    if (typeof burst === 'function') burst(innerWidth / 2, innerHeight / 3);
-    setTimeout(() => reward(i), 500);
+  const g = make(() => {
+    if (won) return; won = true; done.push(i);
+    if (!admin) try { localStorage.setItem('mise2', JSON.stringify(done)); } catch {}
+    spark(160, 180, '#ffd58a', 150, 6);
+    setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); }, 700);
   });
-  add(paper, 'button', 'Zpět na mapu').onclick = map;
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * 320 / r.width, y:(e.clientY - r.top) * 360 / r.height }; };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); g.down?.(pos(e)); };
+  cv.onpointermove = e => g.move?.(pos(e));
+  cv.onpointerup = cv.onpointercancel = () => g.up?.();
+  cv.oncontextmenu = e => e.preventDefault();
+  const loop = t => {
+    const bg = c.createLinearGradient(0, 0, 0, 360); bg.addColorStop(0, '#060b22'); bg.addColorStop(1, '#3a2350'); c.fillStyle = bg; c.fillRect(0, 0, 320, 360);
+    for (let k = 0; k < 40; k++) circle(k * 97 % 320, k * 53 % 360, 1, '#ffffff66');
+    g.draw(t);
+    parts = parts.filter(p => (p.a -= .02) > 0);
+    for (const p of parts) { p.x += p.vx; p.y += p.vy += .05; c.globalAlpha = p.a; circle(p.x, p.y, 2, p.col); }
+    c.globalAlpha = 1; raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
 }
-function reward(i) {
-  header('💌 Psaníčko');
-  photo(paper, i, 'big');
-  add(paper, 'p', PSANICKA_MISI[i]);
-  add(paper, 'button', 'Zpět na mapu').onclick = map;
-}
-const close = () => { stop(); ov.classList.remove('on'); };
+const close = () => { cancelAnimationFrame(raf); ov.classList.remove('on'); };
 const open = () => { map(); ov.classList.add('on'); };
-
-const btn = add(document.body, 'button', '🗺️ Mapa (M)');
-btn.id = 'mapBtn'; btn.onclick = open;
+const btn = add(document.body, 'button', 'Mapa (M)'); btn.id = 'mapBtn'; btn.onclick = open;
 document.getElementById('start').addEventListener('click', () => { if (admin || Date.now() >= START) open(); });
-addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return;
-  if (e.code === 'KeyM') ov.classList.contains('on') ? close() : open();
-  if (e.code === 'Escape') close();
-});
+addEventListener('keydown', e => { if (e.code === 'KeyM') ov.classList.contains('on') ? close() : open(); if (e.code === 'Escape') close(); });
 setInterval(update, 1000);
 })();
