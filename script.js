@@ -98,6 +98,12 @@ canvas.game{position:static;pointer-events:auto;width:min(320px,100%);height:aut
 .env .seal{position:absolute;left:calc(50% - 30px);top:88px;width:60px;height:60px;z-index:2;transition:.6s}
 .env.otv{animation:none}.env.otv:before{transform:rotateX(180deg);z-index:0}.env.otv .seal{transform:scale(2.5) rotate(90deg);opacity:0}
 @keyframes float{50%{transform:translateY(-10px)}}
+.env{margin-top:100px;animation:fly 3s cubic-bezier(.2,.8,.3,1) backwards,float 2.5s 3s ease-in-out infinite;box-shadow:0 0 40px #ffd58a,0 14px 30px #0008}
+@keyframes fly{0%{transform:translate(-90vw,-60vh) rotate(-720deg) scale(.1)}55%{transform:translate(35vw,-12vh) rotate(18deg) scale(.6)}80%{transform:translate(-6vw,3vh) rotate(-8deg) scale(1.15)}}
+.env:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#f3ddaa,#d9b677);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.env:before{z-index:2}.env .seal{z-index:3;animation:pulse 1.4s 3s infinite}
+.env i{position:absolute;left:8%;right:8%;top:10px;height:160px;background:repeating-linear-gradient(#fffaf0 0 17px,#d8c7a5 17px 18px);transition:transform 1.1s .9s}
+.env.otv i{transform:translateY(-105px)}
 .ov{background:radial-gradient(circle at 50% 20%,#2a1c5566,#02040c88)}
 .ov:before,.ov:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,#ffd58a 1.5px,transparent 3px),radial-gradient(circle,#fff 1px,transparent 2px);background-size:170px 190px,110px 130px;animation:drift 18s linear infinite;opacity:.45}
 .ov:after{animation-duration:30s;background-position:60px 40px}
@@ -267,7 +273,7 @@ function map() {
   MISE.forEach(([name], i) => {
     const got = done.includes(i), row = add(paper, 'div', '', got ? 'stop done' : 'stop');
     add(row, 'span', i + 1, 'seal'); const info = add(row, 'div'); add(info, 'b', name); const when = add(info, 'div');
-    const b = add(row, 'button', got ? 'Vzpomínka' : 'Začít misi'); b.onclick = () => got ? play(i) : intro(i); waiting.push({ i, b, when });
+    const b = add(row, 'button', got ? 'Vzpomínka' : 'Začít misi'); b.onclick = () => !got ? intro(i) : i === 11 ? envelope() : play(i); waiting.push({ i, b, when });
   });
   add(paper, 'button', 'Zavřít').onclick = close;
   add(paper, 'button', admin ? 'Vypnout admin' : 'Admin').onclick = () => { if (admin) location.reload(); else if (prompt('Heslo:') === HESLO) { admin = true; map(); } };
@@ -286,8 +292,8 @@ function intro(i) {
   add(paper, 'button', 'Zpět na mapu').onclick = map;
 }
 function envelope() {
-  header('Dopis pro tebe');
-  const env = add(paper, 'div', '', 'env'); add(env, 'span', '♥', 'seal'); const hint = add(paper, 'p', 'Klepni na pečeť');
+  header('Letí k tobě dopis…');
+  const env = add(paper, 'div', '', 'env'); add(env, 'i'); add(env, 'span', '♥', 'seal'); const hint = add(paper, 'p', 'Klepni na pečeť a otevři ho');
   env.onclick = () => {
     env.onclick = null; env.classList.add('otv'); hint.textContent = '';
     setTimeout(() => {
@@ -295,7 +301,7 @@ function envelope() {
       for (let n = 1; n <= 12; n++) { const im = add(k, 'img'); im.onerror = () => im.remove(); im.src = `fotky/${n}.jpg`; }
       add(paper, 'button', 'Zpět na mapu').onclick = map;
       for (let n = 0; n < 8; n++) setTimeout(() => burst(rnd(0, innerWidth), rnd(40, innerHeight / 2)), n * 450);
-    }, 1300);
+    }, 2200);
   };
 }
 function play(i) {
@@ -305,7 +311,6 @@ function play(i) {
   const cv = got ? null : add(box, 'canvas', '', 'game');
   const pol = add(box, 'div', '', 'pol'), win = add(pol, 'div', '', 'win'), cover = add(win, 'div', '', 'cover'); add(cover, 'div', '', 'lock');
   const cap = add(pol, 'p', 'tajná fotka'), letter = add(paper, 'p', '', 'letter');
-  if (i === 11 && got) add(paper, 'button', 'Otevřít dopis').onclick = envelope;
   add(paper, 'button', 'Zpět na mapu').onclick = map;
   const reveal = () => {
     const img = document.createElement('img'); img.onerror = () => { img.remove(); win.append(`sem patří fotky/${i + 1}.jpg`); }; img.src = `fotky/${i + 1}.jpg`; win.prepend(img);
@@ -320,7 +325,7 @@ function play(i) {
     if (won) return; won = true; done.push(i);
     if (!admin) try { localStorage.setItem('mise2', JSON.stringify(done)); } catch {}
     spark(160, 180, '#ffd58a', 150, 6);
-    setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); if (i === 11) add(paper, 'button', 'Otevřít dopis').onclick = envelope; }, 700);
+    setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); if (i === 11) setTimeout(() => { if (pol.isConnected && ov.classList.contains('on')) envelope(); }, 7000); }, 700);
   });
   const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * 320 / r.width, y:(e.clientY - r.top) * 360 / r.height }; };
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); g.down?.(pos(e)); };
