@@ -158,6 +158,21 @@ css.textContent += `
 .ov:has(.bare){background:radial-gradient(circle,#3a2260,#070716 75%)}
 .dopis h3{font-size:2.6rem}.dopis p{font-size:1.4rem;line-height:1.6}
 .dopis:first-of-type p:first-letter{font:400 3.2rem 'Great Vibes',cursive;color:#8a1f36}`;
+css.textContent += `
+.ov{background:radial-gradient(circle at 50% 10%,#2b1d50d9,#05040ef2 75%)}
+.paper>*:not(.env):not(.mapa){animation:rise .55s ease-out backwards}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.progress{position:relative;font-weight:600;padding-bottom:14px;margin:0 auto 12px;max-width:320px}.progress:after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;border-radius:8px;border:1px solid #7a5223;background:linear-gradient(90deg,#8a1f36 var(--p),#0002 var(--p))}
+.mapa{aspect-ratio:400/1640;max-width:520px;margin:auto;background:#e8d09c;border:0;border-radius:6px;box-shadow:0 14px 34px #3a1f08aa;animation:rise .8s}
+.mapa:after{content:none}
+.mapa>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mapa .pin,.mapa .pin.got{width:25%;border:0;background:none;box-shadow:none;border-radius:20%;animation:none;z-index:2;filter:drop-shadow(0 4px 3px #3a1f0877);transition:transform .25s}
+.mapa .pin:enabled:hover{transform:translate(-50%,-56%) scale(1.1)}
+.mapa .pin:enabled:not(.got){animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 12px #ffcc33) drop-shadow(0 0 4px #fff)}}
+.mapa .pin:disabled{filter:sepia(.7) brightness(.85)}.mapa .pin:disabled:after{content:"🔒";position:absolute;right:4%;bottom:6%;font-size:.9rem}
+.tag{z-index:3;width:50%;transform:translateY(-50%);border-radius:4px;background:linear-gradient(#fff8e4,#f1dba8);border:1px solid #7a5223;outline:1px solid #7a522377;outline-offset:-4px;padding:8px 6px}
+.tag small{font-weight:700}.tag.got{background:linear-gradient(#fff3c4,#e8c56a)}
+.nav{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:10px}`;
 document.head.append(css);
 
 const add = (p, tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; p.append(e); return e; };
@@ -304,7 +319,7 @@ let done = [], admin = false, raf = 0, waiting = [];
 try { done = JSON.parse(localStorage.getItem('mise2')) || []; } catch {}
 const ov = add(document.body, 'div', '', 'ov'), paper = add(ov, 'div', '', 'paper');
 const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; paper.className = 'paper'; add(paper, 'h2', t); };
-let unfolded = false;
+let unfolded = false, sky = [];
 try { unfolded = !!localStorage.getItem('rozbaleno'); } catch {}
 function crumple() {
   header('Někdo ti poslal mapu…'); paper.className = 'paper bare';
@@ -331,37 +346,90 @@ function crumple() {
     if (step === 4) setTimeout(() => { unfolded = true; if (!admin) try { localStorage.setItem('rozbaleno', 1); } catch {} if (ball.isConnected) map(); }, 1400);
   };
 }
+// ----- kreslená mapa království -----
+const MISTA = ['Hvězdná věž','Lampionová chaloupka','Jiskřivý mlýn','Kovárna osudu','Studánka hvězd','Hrad tří srdcí','Vinný domek','Zvonice','Houbový domeček','Maják nadějí','Strom přání','Zámek půlnoci'];
+const TYPY = ['tower','house','mill','forge','well','castle','house2','church','mush','light','tree','palace'];
+const P = TYPY.map((_, i) => [i % 2 ? 298 : 102, 115 + i * 132]);
+const INK = '#4a2c14';
+const poly = (x, pts, fill) => { x.beginPath(); pts.forEach(p => x.lineTo(...p)); x.closePath(); x.fillStyle = fill; x.fill(); x.stroke(); };
+const box = (x, a, b, w, h, col = '#ecd9ac') => poly(x, [[a,b],[a+w,b],[a+w,b+h],[a,b+h]], col);
+const roof = (x, a, b, w, h, col = '#9c3b35') => poly(x, [[a-3,b],[a+w/2,b-h],[a+w+3,b]], col);
+const win = (x, a, b, lit) => { x.fillStyle = lit ? '#ffcf4d' : INK; x.fillRect(a, b, 4, 6); };
+const tower = (x, a, b, w, h, lit, col) => { box(x, a, b, w, h); roof(x, a, b, w, w * 1.1, col); win(x, a + w / 2 - 2, b + 7, lit); };
+function building(x, type, lit) {
+  x.lineWidth = 1.4; x.strokeStyle = INK; x.lineJoin = 'round';
+  x.fillStyle = '#4a2c1433'; x.beginPath(); x.ellipse(0, 24, 32, 7, 0, 0, 7); x.fill();
+  if (type === 'tower') { tower(x, -10, -16, 20, 40, lit, '#3f5f8a'); win(x, -2, 8, lit); }
+  if (type === 'house' || type === 'house2' || type === 'forge') { box(x, -20, 0, 40, 24); roof(x, -20, 0, 40, 24, type === 'house' ? '#9c3b35' : type === 'forge' ? '#55504c' : '#6d3b6e'); box(x, 9, -20, 6, 13, '#8a6a4a'); box(x, -5, 10, 10, 14, '#7a4a22'); win(x, -15, 7, lit); win(x, 11, 7, lit); }
+  if (type === 'mill') { poly(x, [[-13,24],[-8,-10],[8,-10],[13,24]], '#ecd9ac'); roof(x, -9, -10, 18, 14); for (let k = 0; k < 4; k++) { x.save(); x.translate(0,-9); x.rotate(k * 1.571 + .7); box(x, 0, -3, 28, 7, '#c9a46a'); x.restore(); } win(x, -2, 8, lit); }
+  if (type === 'well') { box(x, -16, 8, 32, 16, '#b8ab95'); box(x, -13, -12, 3, 20, '#7a4a22'); box(x, 10, -12, 3, 20, '#7a4a22'); roof(x, -16, -12, 32, 15); x.fillStyle = lit ? '#ffe27a' : '#5d8aa0'; x.beginPath(); x.ellipse(0, 9, 13, 3, 0, 0, 7); x.fill(); }
+  if (type === 'castle' || type === 'palace') { const c = type === 'palace' ? '#7a3f8f' : '#3f5f8a'; box(x, -20, 2, 40, 22); tower(x, -31, -8, 13, 32, lit, c); tower(x, 18, -8, 13, 32, lit, c); tower(x, -8, -16, 16, 22, lit, '#9c3b35'); box(x, -6, 11, 12, 13, '#7a4a22'); if (type === 'palace') poly(x, [[0,-34],[0,-48],[13,-44],[0,-40]], '#e8b84a'); }
+  if (type === 'church') { box(x, -4, 2, 28, 22); roof(x, -4, 2, 28, 16); tower(x, -22, -14, 18, 38, lit, '#55705a'); x.beginPath(); x.moveTo(-13,-34); x.lineTo(-13,-43); x.moveTo(-17,-39); x.lineTo(-9,-39); x.stroke(); win(x, 8, 9, lit); }
+  if (type === 'mush') { box(x, -11, 0, 22, 24); x.beginPath(); x.ellipse(0, 1, 28, 24, 0, Math.PI, 0); x.closePath(); x.fillStyle = '#b5473c'; x.fill(); x.stroke(); x.fillStyle = '#f6e8c4'; [[-14,-9],[2,-17],[15,-7]].forEach(([a,b]) => { x.beginPath(); x.arc(a,b,3.5,0,7); x.fill(); }); win(x, -2, 9, lit); }
+  if (type === 'light') { poly(x, [[-11,24],[-6,-16],[6,-16],[11,24]], '#f3e6c6'); box(x, -9, 2, 18, 7, '#9c3b35'); box(x, -7, -25, 14, 9, lit ? '#ffcf4d' : '#776'); roof(x, -7, -25, 14, 10); }
+  if (type === 'tree') { box(x, -5, 2, 10, 22, '#7a4a22'); [[-15,-4,15],[15,-4,15],[0,-18,19],[0,0,14]].forEach(([a,b,r]) => { x.beginPath(); x.arc(a,b,r,0,7); x.fillStyle = '#6f8246'; x.fill(); x.stroke(); }); [[-14,-6],[5,-20],[13,0]].forEach(([a,b]) => { x.fillStyle = lit ? '#ffcf4d' : '#d98a8a'; x.beginPath(); x.arc(a,b,3,0,7); x.fill(); }); }
+}
+function landscape(x) {
+  let z = 7; const r = () => (z = z * 16807 % 2147483647) / 2147483647;
+  const bg = x.createRadialGradient(200, 820, 50, 200, 820, 900); bg.addColorStop(0, '#f4e3b6'); bg.addColorStop(1, '#c99c5c'); x.fillStyle = bg; x.fillRect(0, 0, 400, 1640);
+  for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(110,70,30,${r() * .12})`; x.fillRect(r() * 400, r() * 1640, 1 + r() * 2, 1 + r() * 2); }
+  const line = (pts, w, col, dash = []) => { x.strokeStyle = col; x.lineWidth = w; x.setLineDash(dash); x.lineCap = 'round'; x.beginPath(); x.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i]; x.bezierCurveTo(a, b + (d - b) * .6, c, d - (d - b) * .6, c, d); } x.stroke(); x.setLineDash([]); };
+  for (const y of [310, 835, 1365]) { for (const [w, col] of [[20,'#5d7f8c'],[16,'#9cc0c2'],[2,'#e8f2e8']]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); for (let a = -10; a <= 410; a += 10) x.lineTo(a, y + Math.sin(a / 45 + y) * 20 + (a - 200) * .12); x.stroke(); } }
+  line(P, 9, '#8a5a2e88'); line(P, 3, '#fff0c8', [8, 9]);
+  const things = [];
+  for (let i = 0; i < 520; i++) { const a = 14 + r() * 372, b = 30 + r() * 1590; if (P.some(([c, d]) => Math.hypot(a - c, b - d) < 58) || [310, 835, 1365].some(y => Math.abs(b - y - Math.sin(a / 45 + y) * 20 - (a - 200) * .12) < 24)) continue; things.push([a, b, Math.floor(b / 260) % 3 === 1 ? r() < .25 : r() < .06, .7 + r() * .6]); }
+  things.sort((a, b) => a[1] - b[1]);
+  x.lineWidth = 1; x.strokeStyle = INK;
+  for (const [a, b, hill, s] of things) {
+    if (hill) { poly(x, [[a-26*s,b+12],[a-4,b-30*s],[a+5,b-16*s],[a+12,b-23*s],[a+28*s,b+12]], '#c4a171'); poly(x, [[a-4,b-30*s],[a+3,b-18*s],[a-2,b-20*s],[a-8,b-16*s],[a-11,b-18*s]], '#fbf3dd'); for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(a + 4 + k * 4, b - 12 + k * 5); x.lineTo(a + k * 4, b + 8); x.stroke(); } }
+    else { x.beginPath(); x.moveTo(a, b + 8 * s); x.lineTo(a, b + 13 * s); x.stroke(); poly(x, [[a,b-13*s],[a+7*s,b+1],[a+4*s,b],[a+9*s,b+9*s],[a-9*s,b+9*s],[a-4*s,b],[a-7*s,b+1]], r() < .5 ? '#7d8a4e' : '#65774a'); }
+  }
+  x.fillStyle = '#6e1a2c'; x.textAlign = 'center'; x.font = 'italic 700 15px "Cormorant Garamond", serif';
+  [['Les tajemství',300,200],['Řeka vzpomínek',110,345],['Údolí prskavek',105,590],['Hory slibů',300,720],['Jezerní kraj',290,990],['Luka polibků',105,1250],['Konec cesty… a začátek',200,1615]].forEach(([t, a, b]) => x.fillText(t, a, b));
+  x.save(); x.translate(200, 45); x.strokeStyle = INK; box(x, -130, -22, 260, 40, '#f6e3b0'); x.fillStyle = '#6e1a2c'; x.font = '700 19px Cinzel, serif'; x.fillText('Království nás dvou', 0, 5); x.restore();
+  x.save(); x.translate(345, 1555); poly(x, [[0,-36],[7,-7],[36,0],[7,7],[0,36],[-7,7],[-36,0],[-7,-7]], '#9c3b35'); x.restore();
+  x.strokeStyle = '#6b4417'; x.lineWidth = 3; x.strokeRect(8, 8, 384, 1624); x.lineWidth = 1; x.strokeRect(14, 14, 372, 1612);
+}
+function fog(x, fresh, k) {
+  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 400, 1640); x.fillStyle = '#8d7a62b8'; x.fillRect(0, 85, 400, 1555);
+  for (let i = 0; i < 230; i++) { const a = i * 137 % 420 - 10, b = 100 + i * 271 % 1560, g = x.createRadialGradient(a, b, 0, a, b, 45); g.addColorStop(0, '#efe6d0aa'); g.addColorStop(1, '#efe6d000'); x.fillStyle = g; x.fillRect(a - 45, b - 45, 90, 90); }
+  x.globalCompositeOperation = 'destination-out';
+  P.forEach(([a, b], i) => {
+    const open = admin || Date.now() >= START.getTime() + i * 3600000;
+    const R = done.includes(i) ? (fresh.includes(i) ? 70 + 130 * k : 200) : open ? 70 : 0; if (!R) return;
+    const g = x.createRadialGradient(a, b, R * .45, a, b, R); g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(a - R, b - R, R * 2, R * 2);
+  });
+  x.globalCompositeOperation = 'source-over';
+}
+let seen = [];
 function map() {
   if (!unfolded) return crumple();
   header('Mapa naší mise');
+  add(paper, 'div', `Prozkoumáno ${done.length} z 12 míst`, 'progress').style.setProperty('--p', done.length / 12 * 100 + '%');
+  const nav = add(paper, 'div', '', 'nav');
   const mapa = add(paper, 'div', '', 'mapa');
-  const P = MISE.map((_, i) => [i % 2 ? 310 : 90, 95 + i * 132]);
-  const at = (d, x, y, k = 1) => `<path transform="translate(${x} ${y * 1.45}) scale(${k})" ${d}/>`;
-  const tree = 'd="M0-22L12 0H4L14 16H-14L-4 0H-12Z M-2 16h4v8h-4z" fill="#5d6b34"';
-  const hill = 'd="M-40 20L-8-25L8-2L20-18L48 20Z" fill="#b98d55" stroke="#6b4417" stroke-width="2"';
-  const wave = 'd="M0 0q10-8 20 0t20 0t20 0" fill="none" stroke="#3f7590" stroke-width="3"';
-  mapa.innerHTML = `<svg viewBox="0 0 400 1640">
-    <ellipse cx="330" cy="624" rx="80" ry="45" fill="#8fb8c4" opacity=".7"/><ellipse cx="60" cy="1146" rx="75" ry="55" fill="#8fb8c4" opacity=".7"/>
-    ${[[300,415],[305,440],[30,775],[35,805]].map(p => at(wave, ...p)).join('')}
-    ${[[330,80],[60,260],[345,640],[70,960]].map(p => at(hill, ...p)).join('')}
-    ${[[40,150],[68,165],[360,250],[335,275],[45,530],[72,550],[355,850],[330,875],[370,885],[50,1080]].map(p => at(tree, ...p)).join('')}
-    <path d="M${P[0]} ${P.slice(1).map(([x, y], i) => `C${P[i][0]} ${P[i][1] + 75} ${x} ${y - 75} ${x} ${y}`).join(' ')}" fill="none" stroke="#7a1f2e" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round"/>
-    <g transform="translate(70 660)" fill="#7a1f2e" stroke="#7a1f2e"><circle r="34" fill="none" stroke-width="2"/><path d="M0-40L8-8L40 0L8 8L0 40L-8 8L-40 0L-8-8Z"/><text y="-46" text-anchor="middle" font-size="16" stroke="none">S</text></g>
-  </svg>`;
-  const icons = ['moon','lantern','heart','moon','star','heart','glass','bell','star','star','lantern','heart'];
+  const layer = () => { const e = add(mapa, 'canvas'); e.width = 800; e.height = 3280; const x = e.getContext('2d'); x.scale(2, 2); return x; };
+  landscape(layer());
+  const mlha = layer(), fresh = done.filter(i => !seen.includes(i)); seen = [...done];
+  let t0; const clear = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 2200); fog(mlha, fresh, k); if (k < 1 && fresh.length) raf = requestAnimationFrame(clear); };
+  fog(mlha, fresh, 0); raf = requestAnimationFrame(clear);
+  let next;
   MISE.forEach(([name], i) => {
-    const got = done.includes(i), [x, y] = P[i];
-    const b = add(mapa, 'button', '', got ? 'pin got' : 'pin'); b.style.left = x / 4 + '%'; b.style.top = y / 16.4 + '%';
-    const ic = add(b, 'canvas'); ic.width = ic.height = 64; c = ic.getContext('2d'); shape(icons[i], 32, 32, 19, '#ffe2a0');
-    const tag = add(mapa, 'div', '', 'tag'); tag.style.left = i % 2 ? '10%' : '38%'; tag.style.top = y / 16.4 + '%';
-    add(tag, 'b', `${i + 1}. ${name}`); add(tag, 'div', `${got ? '✓ splněno · ' : ''}${(START.getHours() + i) % 24}:00`); const when = add(tag, 'div');
-    b.onclick = () => !got ? intro(i) : i === 11 ? envelope() : play(i);
-    waiting.push({ i, b, when });
+    const got = done.includes(i), [a, b] = P[i], top = b / 16.4 + '%';
+    const pin = add(mapa, 'button', '', got ? 'pin got' : 'pin'); pin.style.left = a / 4 + '%'; pin.style.top = top; pin.title = MISTA[i];
+    const ic = add(pin, 'canvas'); ic.width = ic.height = 200; const x = ic.getContext('2d'); x.scale(2, 2); x.translate(50, 60); building(x, TYPY[i], got);
+    const tag = add(mapa, 'div', '', got ? 'tag got' : 'tag'); tag.style.left = i % 2 ? '5%' : '45%'; tag.style.top = top;
+    add(tag, 'b', MISTA[i]); add(tag, 'div', name); add(tag, 'small', `${got ? '✓ objeveno · ' : ''}${(START.getHours() + i) % 24}:00`); const when = add(tag, 'div');
+    pin.onclick = () => !got ? intro(i) : i === 11 ? envelope() : play(i);
+    waiting.push({ i, b:pin, when });
+    if (!got && next === undefined) next = pin;
   });
-  add(paper, 'button', 'Zavřít').onclick = close;
-  add(paper, 'button', admin ? 'Vypnout admin' : 'Admin').onclick = () => { if (admin) location.reload(); else if (prompt('Heslo:') === HESLO) { admin = true; map(); } };
+  add(nav, 'button', 'Kde jsem?').onclick = () => next?.scrollIntoView({ behavior:'smooth', block:'center' });
+  add(nav, 'button', 'Zavřít').onclick = close;
+  add(nav, 'button', admin ? 'Vypnout admin' : 'Admin').onclick = () => { if (admin) location.reload(); else if (prompt('Heslo:') === HESLO) { admin = true; map(); } };
   update();
 }
+
 function update() {
   for (const { i, b, when } of waiting) {
     const s = Math.ceil((START.getTime() + i * 3600000 - Date.now()) / 1000), got = done.includes(i);
@@ -410,7 +478,7 @@ function play(i) {
   const g = make(() => {
     if (won) return; won = true; done.push(i);
     if (!admin) try { localStorage.setItem('mise2', JSON.stringify(done)); } catch {}
-    spark(160, 180, '#ffd58a', 150, 6);
+    spark(160, 180, '#ffd58a', 60, 4);
     setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); if (i === 11) setTimeout(() => { if (pol.isConnected && ov.classList.contains('on')) envelope(); }, 7000); }, 700);
   });
   const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * 320 / r.width, y:(e.clientY - r.top) * 360 / r.height }; };
@@ -420,7 +488,10 @@ function play(i) {
   cv.oncontextmenu = e => e.preventDefault();
   const loop = t => {
     scene(t);
-    if (Math.random() < .03) spark(rnd(30, 290), rnd(50, 170), `hsl(${rnd(0, 360)},100%,70%)`, 45, 2.5);
+    if (Math.random() < .012) sky.push({ x:Math.random() < .5 ? rnd(25, 60) : rnd(260, 295), y:rnd(45, 100), age:0, hue:rnd(0, 360) });
+    sky = sky.filter(f => (f.age += .02) < 1);
+    for (const f of sky) for (let k = 0; k < 14; k++) { c.globalAlpha = (1 - f.age) * .6; circle(f.x + Math.cos(k * .449) * f.age * 24, f.y + Math.sin(k * .449) * f.age * 24, 1.3, `hsl(${f.hue},90%,75%)`); }
+    c.globalAlpha = 1;
     g.draw(t);
     parts = parts.filter(p => (p.a -= .02) > 0);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
@@ -442,6 +513,4 @@ document.getElementById('start').addEventListener('click', () => {
 });
 addEventListener('keydown', e => { if (e.code === 'KeyM') ov.classList.contains('on') ? close() : open(); if (e.code === 'Escape') close(); });
 setInterval(update, 1000);
-// ohňostroj za mapou a misemi
-setInterval(() => { if (ov.classList.contains('on') && !document.hidden) burst(rnd(0, innerWidth), rnd(30, innerHeight * .55)); }, 900);
 })();
