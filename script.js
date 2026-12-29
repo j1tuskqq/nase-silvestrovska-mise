@@ -63,8 +63,15 @@ const PSANICKA_MISI = [
   "Poslední pusa roku i první toho dalšího je tvoje."
 ];
 
-// Velký dopis na konec. Přepiš si ho po svém, \n = nový řádek.
-const DOPIS = "Lásko,\n\ndošel jsi až na konec naší mise. Každá hvězda, lampion i přípitek byly jen záminka, jak ti říct, co pro mě znamenáš.\n\nDěkuju za všechny obyčejné dny, které jsou s tebou neobyčejné. Do nového roku si nepřeju nic velkého. Jen tebe vedle sebe.\n\nMiluju tě.";
+// VELKÝ DOPIS: každá část = nadpis, text a dvě fotky (čísla ze složky fotky). Přepiš si ho vlastními vzpomínkami.
+const DOPIS = [
+  ["Můj Josífku,", "než ten rok skončí, chci si ho s tebou ještě jednou projít. Nechci, aby jen tak odešel, protože v něm jsi byl ty.", [1, 2]],
+  ["Zima", "Venku byla tma a zima, a mně stačilo schovat studené ruce do tvých. S tebou mi i obyčejný večer doma připadal jako místo, kde chci zůstat.", [3, 4]],
+  ["Jaro", "Všechno začínalo znovu a já si čím dál víc uvědomovala, jak ráda se na tebe dívám, když o tom nevíš.", [5, 6]],
+  ["Léto", "Dlouhé dny, smích a chvíle, které bych si nejraději zavřela do sklenice jako ty hvězdy. Kdykoli bych ji otevřela, byl bys tam.", [7, 8]],
+  ["Podzim", "Ne každý den byl lehký. Ale i tehdy jsem věděla, že na to nejsem sama, a to pro mě znamená víc, než umím říct.", [9, 10]],
+  ["A teď půlnoc", "Děkuju ti za tenhle rok. Za trpělivost, za objetí, za to, že jsi můj. Do toho dalšího si přeju hlavně tebe. Miluju tě.", [11, 12]]
+];
 // ---------- MISE A MAPA ----------
 (() => {
 const css = document.createElement('style');
@@ -120,7 +127,21 @@ canvas.game{position:static;pointer-events:auto;width:min(320px,100%);height:aut
 @keyframes shine{to{background-position:-250% 0}}
 canvas.game{border:3px solid #d9a94f;outline:5px solid #3a2244;box-shadow:0 0 35px #ffb85a88,0 14px 30px #000a}
 .dopis{white-space:pre-line;background:#fffaf0;padding:24px 18px;margin:12px auto;font-size:1.3rem;box-shadow:0 8px 24px #0006;animation:out 1.6s ease-out}
-@keyframes out{from{transform:translateY(-90px) scale(.3);opacity:0}}
+@keyframes out{from{transform:translateY(60px) rotateX(-70deg);opacity:0}}
+.dopis{animation-fill-mode:backwards;border-radius:4px;background:linear-gradient(#fffdf6,#fbf0d8);text-align:center}
+.dopis h3{font:italic 2rem 'Great Vibes',cursive;color:#8a1f36}
+.dopis .kolaz img{width:42%;height:auto;aspect-ratio:4/5;border:8px solid #fff;border-bottom-width:28px;box-shadow:0 8px 18px #0006}
+.paper>*{animation-duration:.6s}.paper>h2,.paper>.play{animation-name:in}
+.ball{position:static;pointer-events:auto;height:auto;width:min(420px,88vw,52vh);aspect-ratio:3/4;margin:auto;cursor:pointer;transition:transform .9s cubic-bezier(.3,1.6,.5,1),clip-path .9s;filter:drop-shadow(0 20px 20px #000a)}
+.paper.bare{background:none;border:0;outline:0;box-shadow:none;animation:none}.paper.bare h2,.paper.bare p{color:#ffe2ad;text-shadow:0 2px 6px #000}
+.mapa{position:relative;width:100%;aspect-ratio:400/1120;background:radial-gradient(ellipse,#f7e8bd 45%,#cfa45f);border:2px solid #7a5223;box-shadow:inset 0 0 50px #6b4417aa}
+.mapa svg{position:absolute;inset:0;width:100%;height:100%}
+.mapa .pin{position:absolute;width:17%;aspect-ratio:1;padding:0;margin:0;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #fff3cf;background:radial-gradient(circle at 35% 30%,#c8404f,#5d0b19);animation:none;box-shadow:0 6px 12px #0007}
+.mapa .pin canvas{width:100%;height:100%;pointer-events:none;position:static}
+.mapa .pin:enabled:not(.got){animation:pulse 1.6s infinite}.mapa .pin.got{background:radial-gradient(circle at 35% 30%,#f0d27a,#8a6414)}
+.mapa .pin:disabled{opacity:1;filter:grayscale(.8) brightness(.8)}
+.tag{position:absolute;width:52%;transform:translateY(-50%) rotate(-1.5deg);padding:6px 8px;background:#fffaeb;border:1px solid #9a6b35;box-shadow:0 4px 8px #5a380f55;font-size:.95rem;line-height:1.2;text-align:center}
+.tag b{display:block;font-family:Cinzel,serif;font-size:.85rem}
 .kolaz{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.kolaz img{width:74px;height:74px;object-fit:cover;border:4px solid #fff;transform:rotate(-4deg)}.kolaz img:nth-child(even){transform:rotate(5deg)}`;
 document.head.append(css);
 
@@ -267,13 +288,60 @@ const MISE = [['Pexeso pod hvězdami', pexeso], ['Lampiony štěstí', lampiony]
 let done = [], admin = false, raf = 0, waiting = [];
 try { done = JSON.parse(localStorage.getItem('mise2')) || []; } catch {}
 const ov = add(document.body, 'div', '', 'ov'), paper = add(ov, 'div', '', 'paper');
-const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; add(paper, 'h2', t); };
+const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; paper.className = 'paper'; add(paper, 'h2', t); };
+let unfolded = false;
+try { unfolded = !!localStorage.getItem('rozbaleno'); } catch {}
+function crumple() {
+  header('Někdo ti poslal mapu…'); paper.className = 'paper bare';
+  const ball = add(paper, 'canvas', '', 'ball'), hint = add(paper, 'p', 'Klepni a rozbal ji');
+  ball.width = 480; ball.height = 640;
+  const x = ball.getContext('2d'), pts = Array.from({length:35}, (_, i) => [(i % 5) * 120 + (i % 5 % 4 ? rnd(-45,45) : 0), (i / 5 | 0) * 107 + rnd(-35,35), Math.random()]);
+  const jag = Array.from({length:16}, () => rnd(0, 1));
+  let step = 0;
+  const draw = () => {
+    const wr = 1 - step / 4;
+    x.fillStyle = '#e8cf98'; x.fillRect(0, 0, 480, 640);
+    for (let r = 0; r < 6; r++) for (let q = 0; q < 4; q++) { const i = r * 5 + q;
+      for (const tri of [[i, i+1, i+5], [i+1, i+6, i+5]]) { const h = (pts[tri[0]][2] + pts[tri[1]][2] * 3) % 1; x.fillStyle = h > .5 ? `rgba(255,250,225,${(h - .5) * 1.7 * wr + .03})` : `rgba(90,55,20,${(.5 - h) * 1.4 * wr + .02})`;
+        x.beginPath(); tri.forEach(k => x.lineTo(pts[k][0], pts[k][1])); x.fill(); } }
+    x.strokeStyle = '#7a1f2e'; x.lineWidth = 5; x.setLineDash([14, 12]); x.globalAlpha = step / 4; x.beginPath(); x.moveTo(90, 80); x.bezierCurveTo(500, 200, -50, 400, 380, 570); x.stroke(); x.globalAlpha = 1; x.setLineDash([]);
+    ball.style.clipPath = 'polygon(' + jag.map((j, i) => { const a = i / 16 * 6.283, cx = Math.max(-1, Math.min(1, Math.sin(a) * 1.45)), cy = Math.max(-1, Math.min(1, -Math.cos(a) * 1.45)), m = 1 - wr * (.15 + j * .35); return `${50 + cx * 50 * m}% ${50 + cy * 50 * m}%`; }).join() + ')';
+    ball.style.transform = `scale(${.4 + step * .15}) rotate(${wr * (step % 2 ? -25 : 25)}deg)`;
+  };
+  draw();
+  ball.onclick = () => {
+    if (step >= 4) return;
+    step++; draw(); burst(rnd(0, innerWidth), rnd(40, innerHeight / 2));
+    hint.textContent = ['', 'Ještě kousek…', 'Vyrovnej ji…', 'Už skoro!', 'Tvoje mapa!'][step];
+    if (step === 4) setTimeout(() => { unfolded = true; if (!admin) try { localStorage.setItem('rozbaleno', 1); } catch {} if (ball.isConnected) map(); }, 1400);
+  };
+}
 function map() {
+  if (!unfolded) return crumple();
   header('Mapa naší mise');
+  const mapa = add(paper, 'div', '', 'mapa');
+  const P = MISE.map((_, i) => [i % 2 ? 296 : 104, 70 + i * 89]);
+  const at = (d, x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" ${d}/>`;
+  const tree = 'd="M0-22L12 0H4L14 16H-14L-4 0H-12Z M-2 16h4v8h-4z" fill="#5d6b34"';
+  const hill = 'd="M-40 20L-8-25L8-2L20-18L48 20Z" fill="#b98d55" stroke="#6b4417" stroke-width="2"';
+  const wave = 'd="M0 0q10-8 20 0t20 0t20 0" fill="none" stroke="#3f7590" stroke-width="3"';
+  mapa.innerHTML = `<svg viewBox="0 0 400 1120">
+    <ellipse cx="330" cy="430" rx="80" ry="45" fill="#8fb8c4" opacity=".7"/><ellipse cx="60" cy="790" rx="75" ry="55" fill="#8fb8c4" opacity=".7"/>
+    ${[[300,415],[305,440],[30,775],[35,805]].map(p => at(wave, ...p)).join('')}
+    ${[[330,80],[60,260],[345,640],[70,960]].map(p => at(hill, ...p)).join('')}
+    ${[[40,150],[68,165],[360,250],[335,275],[45,530],[72,550],[355,850],[330,875],[370,885],[50,1080]].map(p => at(tree, ...p)).join('')}
+    <path d="M${P[0]} ${P.slice(1).map(([x, y], i) => `C${P[i][0]} ${P[i][1] + 75} ${x} ${y - 75} ${x} ${y}`).join(' ')}" fill="none" stroke="#7a1f2e" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round"/>
+    <g transform="translate(70 660)" fill="#7a1f2e" stroke="#7a1f2e"><circle r="34" fill="none" stroke-width="2"/><path d="M0-40L8-8L40 0L8 8L0 40L-8 8L-40 0L-8-8Z"/><text y="-46" text-anchor="middle" font-size="16" stroke="none">S</text></g>
+  </svg>`;
+  const icons = ['moon','lantern','heart','moon','star','heart','glass','bell','star','star','lantern','heart'];
   MISE.forEach(([name], i) => {
-    const got = done.includes(i), row = add(paper, 'div', '', got ? 'stop done' : 'stop');
-    add(row, 'span', i + 1, 'seal'); const info = add(row, 'div'); add(info, 'b', name); const when = add(info, 'div');
-    const b = add(row, 'button', got ? 'Vzpomínka' : 'Začít misi'); b.onclick = () => !got ? intro(i) : i === 11 ? envelope() : play(i); waiting.push({ i, b, when });
+    const got = done.includes(i), [x, y] = P[i];
+    const b = add(mapa, 'button', '', got ? 'pin got' : 'pin'); b.style.left = x / 4 + '%'; b.style.top = y / 11.2 + '%';
+    const ic = add(b, 'canvas'); ic.width = ic.height = 64; c = ic.getContext('2d'); shape(icons[i], 32, 32, 19, '#ffe2a0');
+    const tag = add(mapa, 'div', '', 'tag'); tag.style.left = i % 2 ? '10%' : '38%'; tag.style.top = y / 11.2 + '%';
+    add(tag, 'b', `${i + 1}. ${name}`); add(tag, 'div', `${got ? '✓ splněno · ' : ''}${(START.getHours() + i) % 24}:00`); const when = add(tag, 'div');
+    b.onclick = () => !got ? intro(i) : i === 11 ? envelope() : play(i);
+    waiting.push({ i, b, when });
   });
   add(paper, 'button', 'Zavřít').onclick = close;
   add(paper, 'button', admin ? 'Vypnout admin' : 'Admin').onclick = () => { if (admin) location.reload(); else if (prompt('Heslo:') === HESLO) { admin = true; map(); } };
@@ -283,7 +351,7 @@ function update() {
   for (const { i, b, when } of waiting) {
     const s = Math.ceil((START.getTime() + i * 3600000 - Date.now()) / 1000), got = done.includes(i);
     b.disabled = !admin && !got && s > 0;
-    when.textContent = got ? 'splněno' : b.disabled ? `otevře se v ${(START.getHours() + i) % 24}:00, ještě ${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min ${s % 60} s` : `otevřeno od ${(START.getHours() + i) % 24}:00`;
+    when.textContent = got ? 'klepni pro vzpomínku' : b.disabled ? `zamčeno ještě ${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min ${s % 60} s` : 'klepni a hraj!';
   }
 }
 function intro(i) {
@@ -297,8 +365,11 @@ function envelope() {
   env.onclick = () => {
     env.onclick = null; env.classList.add('otv'); hint.textContent = '';
     setTimeout(() => {
-      env.remove(); add(paper, 'div', DOPIS, 'dopis'); const k = add(paper, 'div', '', 'kolaz');
-      for (let n = 1; n <= 12; n++) { const im = add(k, 'img'); im.onerror = () => im.remove(); im.src = `fotky/${n}.jpg`; }
+      env.remove(); DOPIS.forEach(([nadpis, txt, fotky], n) => {
+        const part = add(paper, 'div', '', 'dopis'); part.style.animationDelay = n * .7 + 's';
+        add(part, 'h3', nadpis); add(part, 'p', txt); const k = add(part, 'div', '', 'kolaz');
+        for (const num of fotky) { const im = add(k, 'img'); im.onerror = () => im.remove(); im.src = `fotky/${num}.jpg`; }
+      });
       add(paper, 'button', 'Zpět na mapu').onclick = map;
       for (let n = 0; n < 8; n++) setTimeout(() => burst(rnd(0, innerWidth), rnd(40, innerHeight / 2)), n * 450);
     }, 2200);
