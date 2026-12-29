@@ -50,20 +50,21 @@ function resize() {
     l.drawImage(foto, W*.5 - sir/2, H*.94 - vys, sir, vys);
   } else couple(W*.5, H*.935, Math.min(W/400, H/720, 1.5));
 }
-// silueta zezadu: on ji objímá, ona si o něj opírá hlavu
+// silueta zezadu: sedí spolu, ona má hlavu na jeho rameni
 function couple(x, y, s) {
-  l.save(); l.translate(x,y); l.scale(s,s);
-  l.lineWidth = 2; l.strokeStyle = 'rgba(255,190,110,.75)';          // zlatý odlesk po obrysu
-  const tvar = d => { const p = new Path2D(d); l.stroke(p); l.fillStyle = '#03050c'; l.fill(p); };
-  // on
-  tvar('M-62 0C-61-24-60-50-50-61C-44-67-34-67-31-72L-31-80C-35-83-36-88-36-92C-39-93-39-98-35-98C-37-112-22-117-14-111C-7-107-7-101-9-97C-5-97-6-90-10-91C-11-86-12-83-14-81L-14-73C-10-68 2-66 8-60C16-48 10-22 10 0Z');
-  // ona s dlouhými vlasy
-  tvar('M-4 0C-2-20-1-42 7-54C2-58-7-65-10-76C-14-91-3-101 9-99C22-99 29-88 29-76C30-64 40-56 37-43C35-34 45-29 42-18C47-12 42-5 46 0Z');
-  // jeho paže kolem ní
-  l.lineCap = 'round';
-  const paze = () => { l.beginPath(); l.moveTo(2,-50); l.bezierCurveTo(16,-36,30,-24,47,-17); l.stroke(); };
-  l.lineWidth = 11; paze();
-  l.lineWidth = 8.5; l.strokeStyle = '#03050c'; paze();
+  l.save(); l.translate(x,y); l.scale(s*1.15, s*1.15);
+  l.lineWidth = .8; l.strokeStyle = 'rgba(160,185,235,.4)';   // jen jemný měsíční obrys
+  const tvar = (d, barva) => { const p = new Path2D(d); l.fillStyle = barva; l.fill(p); l.stroke(p); };
+  // on: tričko, krk, uši, hlava, vlasy
+  tvar('M-46 0C-47-12-40-18-41-28C-43-42-53-50-51-60C-48-68-36-68-28-73L-16-73C-8-68 5-68 8-59C10-49-1-40-3-28C-4-18 3-12 2 0Z', '#0b1122');
+  tvar('M-27-71L-27-83L-17-83L-17-71C-20-68-24-68-27-71Z', '#1c1618');
+  tvar('M-33-94C-36-95-36-86-32-86ZM-11-94C-8-95-8-86-12-86Z', '#1c1618');
+  tvar('M-33-91C-35-109-9-109-11-91C-11-84-15-79-22-79C-29-79-33-84-33-91Z', '#0d0a0c');
+  // ona: svetr a dlouhé vlnité vlasy
+  tvar('M0 0C-1-10 9-16 8-25C6-36-1-45 2-53C6-59 14-58 17-63L27-60C33-56 39-55 40-47C40-37 31-31 31-23C32-14 40-10 39 0Z', '#1a1020');
+  tvar('M-2-72C-6-86 8-92 17-86C25-80 22-70 27-62C33-54 27-46 32-39C36-33 33-27 36-23C30-25 28-22 25-27C22-23 17-27 14-24C17-34 10-38 13-47C14-54 6-55 6-62C1-63-1-67-2-72Z', '#150c10');
+  // jeho ruka kolem jejího pasu
+  tvar('M-1-46C10-38 18-27 30-24C35-25 39-23 38-20C36-17 31-17 28-18C16-20 6-29-4-35Z', '#0b1122');
   l.restore();
 }
 resize();
