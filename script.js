@@ -98,6 +98,21 @@ canvas.game{position:static;pointer-events:auto;width:min(320px,100%);height:aut
 .env .seal{position:absolute;left:calc(50% - 30px);top:88px;width:60px;height:60px;z-index:2;transition:.6s}
 .env.otv{animation:none}.env.otv:before{transform:rotateX(180deg);z-index:0}.env.otv .seal{transform:scale(2.5) rotate(90deg);opacity:0}
 @keyframes float{50%{transform:translateY(-10px)}}
+.ov{background:radial-gradient(circle at 50% 20%,#2a1c55f2,#02040cfa);backdrop-filter:blur(6px)}
+.ov:before,.ov:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,#ffd58a 1.5px,transparent 3px),radial-gradient(circle,#fff 1px,transparent 2px);background-size:170px 190px,110px 130px;animation:drift 18s linear infinite;opacity:.45}
+.ov:after{animation-duration:30s;background-position:60px 40px}
+@keyframes drift{to{background-position:170px -380px,220px -260px}}
+.paper{position:relative;z-index:1;border:3px solid #b8862f;outline:1px solid #f3d58e;outline-offset:-10px;border-radius:16px;padding:28px 20px}
+.paper h2{text-align:center;color:#6e1a2c;text-shadow:0 1px 0 #fff8}
+.paper h2:after{content:"✦ ♥ ✦";display:block;font-size:.8rem;color:#b8862f;letter-spacing:.5em;margin-top:4px}
+.stop{background:linear-gradient(120deg,#fffaf0cc,#f3dfaecc);border:1px solid #b8862f88;border-radius:14px;box-shadow:0 5px 12px #5a380f33;transition:transform .25s;animation:in .5s backwards}
+.stop:hover{transform:translateY(-3px) scale(1.015)}
+@keyframes in{from{opacity:0;transform:translateX(-25px)}}
+.stop:has(button:enabled):not(.done) .seal{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #c8404fcc}100%{box-shadow:0 0 0 16px #c8404f00}}
+.paper button,#mapBtn{background:linear-gradient(110deg,#c98b35 20%,#fff0c4 40%,#c98b35 60%);background-size:250% 100%;animation:shine 3s linear infinite;border-radius:30px}
+@keyframes shine{to{background-position:-250% 0}}
+canvas.game{border:3px solid #d9a94f;outline:5px solid #3a2244;box-shadow:0 0 35px #ffb85a88,0 14px 30px #000a}
 .dopis{white-space:pre-line;background:#fffaf0;padding:24px 18px;margin:12px auto;font-size:1.3rem;box-shadow:0 8px 24px #0006;animation:out 1.6s ease-out}
 @keyframes out{from{transform:translateY(-90px) scale(.3);opacity:0}}
 .kolaz{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.kolaz img{width:74px;height:74px;object-fit:cover;border:4px solid #fff;transform:rotate(-4deg)}.kolaz img:nth-child(even){transform:rotate(5deg)}`;
@@ -121,7 +136,25 @@ function shape(type, x, y, s, col) {
   if (type === 'glass') { c.moveTo(-s * .5, -s); c.lineTo(s * .5, -s); c.quadraticCurveTo(s * .5, s * .2, 0, s * .2); c.quadraticCurveTo(-s * .5, s * .2, -s * .5, -s); c.rect(-s * .06, s * .1, s * .12, s * .8); c.rect(-s * .4, s * .85, s * .8, s * .12); }
   if (type === 'clover') for (let i = 0; i < 4; i++) { c.moveTo(0, 0); const a = i * Math.PI / 2; c.arc(Math.cos(a) * s * .5, Math.sin(a) * s * .5, s * .45, 0, 7); }
   if (type === 'lantern') { c.moveTo(-s * .7, -s * .6); c.quadraticCurveTo(0, -s * 1.5, s * .7, -s * .6); c.lineTo(s * .45, s * .8); c.lineTo(-s * .45, s * .8); }
-  c.fill(); c.restore();
+  const g = c.createRadialGradient(-s * .3, -s * .4, s * .05, 0, 0, s * 1.3);
+  g.addColorStop(0, '#fff'); g.addColorStop(.35, col); g.addColorStop(1, col);
+  c.fillStyle = g; c.shadowBlur = s; c.fill();
+  c.shadowBlur = 0; c.lineWidth = 1; c.strokeStyle = '#ffffff88'; c.stroke();
+  if (type === 'lantern') { c.fillStyle = '#fff3b0'; c.shadowColor = '#ffd04d'; c.shadowBlur = 20; c.beginPath(); c.ellipse(0, s * .45, s * .18, s * .32, 0, 0, 7); c.fill(); }
+  c.restore();
+}
+// noční krajina za každou hrou
+function scene(t) {
+  const bg = c.createLinearGradient(0, 0, 0, 360); bg.addColorStop(0, '#030720'); bg.addColorStop(.6, '#1d2158'); bg.addColorStop(1, '#6a3560');
+  c.fillStyle = bg; c.fillRect(0, 0, 320, 360);
+  for (let j = 0; j < 3; j++) { c.strokeStyle = ['#4fe3c122', '#9b7bff22', '#ff7ab822'][j]; c.lineWidth = 34; c.beginPath();
+    for (let x = 0; x <= 320; x += 16) c.lineTo(x, 70 + j * 35 + Math.sin(x / 55 + t / 1800 + j * 2) * 22); c.stroke(); }
+  for (let k = 0; k < 70; k++) { c.globalAlpha = .4 + .4 * Math.sin(t / 600 + k); circle(k * 97 % 320, k * 53 % 300, k % 9 ? .9 : 1.8, '#fff'); }
+  c.globalAlpha = 1;
+  c.save(); c.shadowColor = '#ffe9b8'; c.shadowBlur = 30; circle(278, 62, 17, '#fff1cc'); c.restore();
+  [['#171a44', 312, 20], ['#0b0d2a', 336, 13]].forEach(([col, y, h]) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, 360);
+    for (let x = 0; x <= 320; x += 10) c.lineTo(x, y + Math.sin(x / 40 + y) * h); c.lineTo(320, 360); c.fill(); });
+  for (let k = 0; k < 14; k++) circle(k * 71 % 320, 330 + k * 13 % 26, 1.4, '#ffd58a');
 }
 const spark = (x, y, col = '#ffd58a', n = 20, v = 3) => { for (let i = 0; i < n; i++) parts.push({ x, y, vx:rnd(-v, v), vy:rnd(-v, v), a:1, col }); };
 
@@ -295,11 +328,12 @@ function play(i) {
   cv.onpointerup = cv.onpointercancel = () => g.up?.();
   cv.oncontextmenu = e => e.preventDefault();
   const loop = t => {
-    const bg = c.createLinearGradient(0, 0, 0, 360); bg.addColorStop(0, '#060b22'); bg.addColorStop(1, '#3a2350'); c.fillStyle = bg; c.fillRect(0, 0, 320, 360);
-    for (let k = 0; k < 40; k++) circle(k * 97 % 320, k * 53 % 360, 1, '#ffffff66');
+    scene(t);
     g.draw(t);
     parts = parts.filter(p => (p.a -= .02) > 0);
-    for (const p of parts) { p.x += p.vx; p.y += p.vy += .05; c.globalAlpha = p.a; circle(p.x, p.y, 2, p.col); }
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (const p of parts) { p.x += p.vx; p.y += p.vy += .05; c.globalAlpha = p.a; c.strokeStyle = p.col; c.lineWidth = 2.5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * 3, p.y - p.vy * 3); c.stroke(); circle(p.x, p.y, 1.8, '#fff'); }
+    c.globalCompositeOperation = 'source-over';
     c.globalAlpha = 1; raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);
