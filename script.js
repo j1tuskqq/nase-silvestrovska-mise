@@ -47,7 +47,7 @@ document.getElementById('start').onclick = () => {
 };
 
 // ---------- TADY SI MŮŽEŠ ZMĚNIT HESLO A PSANÍČKA ----------
-const HESLO = 'silvestr';
+const HESLO = '1609';
 const PSANICKA_MISI = [
   "Tenhle rok chci zakončit právě s tebou.",
   "Zapaluješ ve mně světlo, i když je venku tma.",
