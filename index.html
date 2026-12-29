@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naše silvestrovská mise</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+  <h1><span id="nazev"></span><small id="podnazev"></small></h1>
+  <p id="uvod"></p>
+  <svg id="clock" viewBox="-110 -110 220 220" aria-label="Hodiny"></svg>
+  <div>
+    <p id="label" style="margin:auto"></p>
+    <div id="time"></div>
+  </div>
+  <button id="start"></button>
+  <p id="msg" aria-live="polite"></p>
+</main>
+<script src="nastaveni.js"></script>
+<script src="ohnostroj.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
