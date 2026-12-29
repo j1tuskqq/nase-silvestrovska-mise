@@ -63,14 +63,14 @@ const PSANICKA_MISI = [
   "Poslední pusa roku i první toho dalšího je tvoje."
 ];
 
-// VELKÝ DOPIS: každá část = nadpis, text a dvě fotky (čísla ze složky fotky). Přepiš si ho vlastními vzpomínkami.
+// VELKÝ DOPIS: nadpis, text a dvě fotky (čísla ze složky fotky). Uprav si ho po svém.
 const DOPIS = [
-  ["Můj Josífku,", "než ten rok skončí, chci si ho s tebou ještě jednou projít. Nechci, aby jen tak odešel, protože v něm jsi byl ty.", [1, 2]],
-  ["Zima", "Venku byla tma a zima, a mně stačilo schovat studené ruce do tvých. S tebou mi i obyčejný večer doma připadal jako místo, kde chci zůstat.", [3, 4]],
-  ["Jaro", "Všechno začínalo znovu a já si čím dál víc uvědomovala, jak ráda se na tebe dívám, když o tom nevíš.", [5, 6]],
-  ["Léto", "Dlouhé dny, smích a chvíle, které bych si nejraději zavřela do sklenice jako ty hvězdy. Kdykoli bych ji otevřela, byl bys tam.", [7, 8]],
-  ["Podzim", "Ne každý den byl lehký. Ale i tehdy jsem věděla, že na to nejsem sama, a to pro mě znamená víc, než umím říct.", [9, 10]],
-  ["A teď půlnoc", "Děkuju ti za tenhle rok. Za trpělivost, za objetí, za to, že jsi můj. Do toho dalšího si přeju hlavně tebe. Miluju tě.", [11, 12]]
+  ["Můj Josífku,", "jsou to teprve tři měsíce. Vím, že to na papíře nevypadá jako moc. Jenže já si už teď těžko vzpomínám, jaké to bylo, než jsi přišel.", [1, 2]],
+  ["Na začátku", "Nevěděla jsem, co z nás bude. Jen jsem si všimla, že čekám na tvoje zprávy a že se usmívám do telefonu jako blázen.", [3, 4]],
+  ["Potom", "A pak to přišlo potichu. Žádný ohňostroj, spíš klid. Ten pocit, že před tebou nemusím nic hrát a že můžu být prostě já.", [5, 6]],
+  ["Tři měsíce", "Máme za sebou jen kousek cesty. Ještě o sobě všechno nevíme a mně se to líbí, protože se mám pořád na co těšit. Na tvoje historky, na tvoje zvyky, i na to, čím mě budeš štvát.", [7, 8]],
+  ["Do nového roku", "Neslibuju, že to bude vždycky jednoduché. Slibuju, že tu budu, že tě budu poslouchat a že si tě budu vybírat i v obyčejné dny.", [9, 10]],
+  ["A o půlnoci", "Až budou všichni počítat poslední vteřiny, já budu myslet na to, že ten nejlepší kus roku přišel na jeho konci. Byl jsi to ty. Miluju tě.", [11, 12]]
 ];
 // ---------- MISE A MAPA ----------
 (() => {
@@ -134,7 +134,7 @@ canvas.game{border:3px solid #d9a94f;outline:5px solid #3a2244;box-shadow:0 0 35
 .paper>*{animation-duration:.6s}.paper>h2,.paper>.play{animation-name:in}
 .ball{position:static;pointer-events:auto;height:auto;width:min(420px,88vw,52vh);aspect-ratio:3/4;margin:auto;cursor:pointer;transition:transform .9s cubic-bezier(.3,1.6,.5,1),clip-path .9s;filter:drop-shadow(0 20px 20px #000a)}
 .paper.bare{background:none;border:0;outline:0;box-shadow:none;animation:none}.paper.bare h2,.paper.bare p{color:#ffe2ad;text-shadow:0 2px 6px #000}
-.mapa{position:relative;width:100%;aspect-ratio:400/1120;background:radial-gradient(ellipse,#f7e8bd 45%,#cfa45f);border:2px solid #7a5223;box-shadow:inset 0 0 50px #6b4417aa}
+.mapa{position:relative;width:100%;aspect-ratio:400/1640;background:radial-gradient(ellipse,#f7e8bd 45%,#cfa45f);border:2px solid #7a5223;box-shadow:inset 0 0 50px #6b4417aa}
 .mapa svg{position:absolute;inset:0;width:100%;height:100%}
 .mapa .pin{position:absolute;width:17%;aspect-ratio:1;padding:0;margin:0;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #fff3cf;background:radial-gradient(circle at 35% 30%,#c8404f,#5d0b19);animation:none;box-shadow:0 6px 12px #0007}
 .mapa .pin canvas{width:100%;height:100%;pointer-events:none;position:static}
@@ -143,6 +143,21 @@ canvas.game{border:3px solid #d9a94f;outline:5px solid #3a2244;box-shadow:0 0 35
 .tag{position:absolute;width:52%;transform:translateY(-50%) rotate(-1.5deg);padding:6px 8px;background:#fffaeb;border:1px solid #9a6b35;box-shadow:0 4px 8px #5a380f55;font-size:.95rem;line-height:1.2;text-align:center}
 .tag b{display:block;font-family:Cinzel,serif;font-size:.85rem}
 .kolaz{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.kolaz img{width:74px;height:74px;object-fit:cover;border:4px solid #fff;transform:rotate(-4deg)}.kolaz img:nth-child(even){transform:rotate(5deg)}`;
+const zrno = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .25 0 0 0 0 .08 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")`;
+css.textContent += `
+.paper:not(.bare),.mapa,.dopis{background-image:${zrno},radial-gradient(ellipse at 50% 30%,#fff6d8,#e9cf94 60%,#b8864a)}
+.paper{box-shadow:inset 0 0 25px #8a5a22,inset 0 0 90px #5a300f88,0 0 50px #ffb85a44,0 25px 60px #000}
+.paper h2{font:400 2.5rem 'Great Vibes',cursive}
+.paper.noc{color:#f8ecd6;background:radial-gradient(circle at 50% 0,#4a2a6e,#171238 55%,#0a0a1f);box-shadow:inset 0 0 60px #000a,0 0 60px #c76bff55,0 25px 60px #000}
+.paper.noc h2{color:#ffe2a8;text-shadow:0 0 18px #ffb347}
+.paper.noc .letter{font:400 1.8rem 'Great Vibes',cursive;color:#ffd9e6;text-shadow:0 0 12px #ff5d8f}
+.pol{color:#4a2f17}.pol:before{content:"";position:absolute;top:-12px;left:35%;width:30%;height:24px;background:#f3d58ecc;transform:rotate(-4deg);z-index:1}
+.mapa{border:6px double #8a6414;overflow:hidden}
+.mapa:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#fff5 50%,transparent 60%) 0 0/300% 100%;animation:shine 7s linear infinite}
+.tag{border-radius:3px 14px}.tag b{color:#6e1a2c}
+.ov:has(.bare){background:radial-gradient(circle,#3a2260,#070716 75%)}
+.dopis h3{font-size:2.6rem}.dopis p{font-size:1.4rem;line-height:1.6}
+.dopis:first-of-type p:first-letter{font:400 3.2rem 'Great Vibes',cursive;color:#8a1f36}`;
 document.head.append(css);
 
 const add = (p, tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; p.append(e); return e; };
@@ -158,7 +173,7 @@ function shape(type, x, y, s, col) {
   c.save(); c.translate(x, y); c.fillStyle = c.strokeStyle = col; c.lineWidth = s / 6; c.shadowColor = col; c.shadowBlur = 12; c.beginPath();
   if (type === 'heart') for (let t = 0; t < 6.3; t += .1) c.lineTo(...heartPt(t, s / 17));
   if (type === 'star') for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .45 : s, a = i * Math.PI / 5; c.lineTo(Math.sin(a) * r, -Math.cos(a) * r); }
-  if (type === 'moon') { c.arc(0, 0, s, .5, 5.8); c.quadraticCurveTo(-s * .5, 0, s * .88, s * .48); }
+  if (type === 'moon') { c.arc(0, 0, s, .9, 5.38); c.bezierCurveTo(-s * .55, -s * .6, -s * .55, s * .6, s * .62, s * .78); }
   if (type === 'bell') { c.moveTo(-s, s * .6); c.quadraticCurveTo(-s * .5, s * .3, -s * .6, -s * .3); c.arc(0, -s * .3, s * .6, Math.PI, 0); c.quadraticCurveTo(s * .5, s * .3, s, s * .6); c.arc(0, s * .7, s * .25, 0, Math.PI); }
   if (type === 'glass') { c.moveTo(-s * .5, -s); c.lineTo(s * .5, -s); c.quadraticCurveTo(s * .5, s * .2, 0, s * .2); c.quadraticCurveTo(-s * .5, s * .2, -s * .5, -s); c.rect(-s * .06, s * .1, s * .12, s * .8); c.rect(-s * .4, s * .85, s * .8, s * .12); }
   if (type === 'clover') for (let i = 0; i < 4; i++) { c.moveTo(0, 0); const a = i * Math.PI / 2; c.arc(Math.cos(a) * s * .5, Math.sin(a) * s * .5, s * .45, 0, 7); }
@@ -320,13 +335,13 @@ function map() {
   if (!unfolded) return crumple();
   header('Mapa naší mise');
   const mapa = add(paper, 'div', '', 'mapa');
-  const P = MISE.map((_, i) => [i % 2 ? 296 : 104, 70 + i * 89]);
-  const at = (d, x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" ${d}/>`;
+  const P = MISE.map((_, i) => [i % 2 ? 310 : 90, 95 + i * 132]);
+  const at = (d, x, y, k = 1) => `<path transform="translate(${x} ${y * 1.45}) scale(${k})" ${d}/>`;
   const tree = 'd="M0-22L12 0H4L14 16H-14L-4 0H-12Z M-2 16h4v8h-4z" fill="#5d6b34"';
   const hill = 'd="M-40 20L-8-25L8-2L20-18L48 20Z" fill="#b98d55" stroke="#6b4417" stroke-width="2"';
   const wave = 'd="M0 0q10-8 20 0t20 0t20 0" fill="none" stroke="#3f7590" stroke-width="3"';
-  mapa.innerHTML = `<svg viewBox="0 0 400 1120">
-    <ellipse cx="330" cy="430" rx="80" ry="45" fill="#8fb8c4" opacity=".7"/><ellipse cx="60" cy="790" rx="75" ry="55" fill="#8fb8c4" opacity=".7"/>
+  mapa.innerHTML = `<svg viewBox="0 0 400 1640">
+    <ellipse cx="330" cy="624" rx="80" ry="45" fill="#8fb8c4" opacity=".7"/><ellipse cx="60" cy="1146" rx="75" ry="55" fill="#8fb8c4" opacity=".7"/>
     ${[[300,415],[305,440],[30,775],[35,805]].map(p => at(wave, ...p)).join('')}
     ${[[330,80],[60,260],[345,640],[70,960]].map(p => at(hill, ...p)).join('')}
     ${[[40,150],[68,165],[360,250],[335,275],[45,530],[72,550],[355,850],[330,875],[370,885],[50,1080]].map(p => at(tree, ...p)).join('')}
@@ -336,9 +351,9 @@ function map() {
   const icons = ['moon','lantern','heart','moon','star','heart','glass','bell','star','star','lantern','heart'];
   MISE.forEach(([name], i) => {
     const got = done.includes(i), [x, y] = P[i];
-    const b = add(mapa, 'button', '', got ? 'pin got' : 'pin'); b.style.left = x / 4 + '%'; b.style.top = y / 11.2 + '%';
+    const b = add(mapa, 'button', '', got ? 'pin got' : 'pin'); b.style.left = x / 4 + '%'; b.style.top = y / 16.4 + '%';
     const ic = add(b, 'canvas'); ic.width = ic.height = 64; c = ic.getContext('2d'); shape(icons[i], 32, 32, 19, '#ffe2a0');
-    const tag = add(mapa, 'div', '', 'tag'); tag.style.left = i % 2 ? '10%' : '38%'; tag.style.top = y / 11.2 + '%';
+    const tag = add(mapa, 'div', '', 'tag'); tag.style.left = i % 2 ? '10%' : '38%'; tag.style.top = y / 16.4 + '%';
     add(tag, 'b', `${i + 1}. ${name}`); add(tag, 'div', `${got ? '✓ splněno · ' : ''}${(START.getHours() + i) % 24}:00`); const when = add(tag, 'div');
     b.onclick = () => !got ? intro(i) : i === 11 ? envelope() : play(i);
     waiting.push({ i, b, when });
@@ -351,11 +366,11 @@ function update() {
   for (const { i, b, when } of waiting) {
     const s = Math.ceil((START.getTime() + i * 3600000 - Date.now()) / 1000), got = done.includes(i);
     b.disabled = !admin && !got && s > 0;
-    when.textContent = got ? 'klepni pro vzpomínku' : b.disabled ? `zamčeno ještě ${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min ${s % 60} s` : 'klepni a hraj!';
+    when.textContent = got ? 'klepni pro vzpomínku' : b.disabled ? `🔒 ${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} m ${s % 60} s` : 'klepni a hraj!';
   }
 }
 function intro(i) {
-  header(MISE[i][0]); add(paper, 'p', POPIS[i]); add(paper, 'p', 'Po splnění se ti odemkne fotka a psaníčko.');
+  header(MISE[i][0]); paper.className = 'paper noc'; add(paper, 'p', POPIS[i]); add(paper, 'p', 'Po splnění se ti odemkne fotka a psaníčko.');
   add(paper, 'button', 'Jdu na to').onclick = () => play(i);
   add(paper, 'button', 'Zpět na mapu').onclick = map;
 }
@@ -377,7 +392,7 @@ function envelope() {
 }
 function play(i) {
   const [name, make] = MISE[i];
-  header(name); parts = [];
+  header(name); paper.className = 'paper noc'; parts = [];
   const box = add(paper, 'div', '', 'play'), got = done.includes(i);
   const cv = got ? null : add(box, 'canvas', '', 'game');
   const pol = add(box, 'div', '', 'pol'), win = add(pol, 'div', '', 'win'), cover = add(win, 'div', '', 'cover'); add(cover, 'div', '', 'lock');
