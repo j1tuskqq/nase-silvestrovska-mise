@@ -98,7 +98,7 @@ canvas.game{position:static;pointer-events:auto;width:min(320px,100%);height:aut
 .env .seal{position:absolute;left:calc(50% - 30px);top:88px;width:60px;height:60px;z-index:2;transition:.6s}
 .env.otv{animation:none}.env.otv:before{transform:rotateX(180deg);z-index:0}.env.otv .seal{transform:scale(2.5) rotate(90deg);opacity:0}
 @keyframes float{50%{transform:translateY(-10px)}}
-.ov{background:radial-gradient(circle at 50% 20%,#2a1c55f2,#02040cfa);backdrop-filter:blur(6px)}
+.ov{background:radial-gradient(circle at 50% 20%,#2a1c5566,#02040c88)}
 .ov:before,.ov:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,#ffd58a 1.5px,transparent 3px),radial-gradient(circle,#fff 1px,transparent 2px);background-size:170px 190px,110px 130px;animation:drift 18s linear infinite;opacity:.45}
 .ov:after{animation-duration:30s;background-position:60px 40px}
 @keyframes drift{to{background-position:170px -380px,220px -260px}}
@@ -329,6 +329,7 @@ function play(i) {
   cv.oncontextmenu = e => e.preventDefault();
   const loop = t => {
     scene(t);
+    if (Math.random() < .03) spark(rnd(30, 290), rnd(50, 170), `hsl(${rnd(0, 360)},100%,70%)`, 45, 2.5);
     g.draw(t);
     parts = parts.filter(p => (p.a -= .02) > 0);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
@@ -350,4 +351,6 @@ document.getElementById('start').addEventListener('click', () => {
 });
 addEventListener('keydown', e => { if (e.code === 'KeyM') ov.classList.contains('on') ? close() : open(); if (e.code === 'Escape') close(); });
 setInterval(update, 1000);
+// ohňostroj za mapou a misemi
+setInterval(() => { if (ov.classList.contains('on') && !document.hidden) burst(rnd(0, innerWidth), rnd(30, innerHeight * .55)); }, 900);
 })();
