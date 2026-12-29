@@ -5,6 +5,7 @@ const fx = document.createElement('canvas'), f = fx.getContext('2d');      // oh
 const land = document.createElement('canvas'), l = land.getContext('2d');  // krajina
 let W, H, hz, dpr, stars, sparks = [], rockets = [], flash = { x:0, y:0, hue:40, a:0 };
 const foto = new Image();   // vaše fotka (my.png)
+const mesicFoto = new Image(), les = new Image();   // mesic.png a les.png
 const rnd = (a, b) => a + Math.random()*(b-a);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -16,6 +17,10 @@ function resize() {
   l.fillStyle = '#0c1730'; l.beginPath(); l.moveTo(0,hz);
   for (let x = 0; x <= W+20; x += 20) l.lineTo(x, hz - H*.09 - Math.sin(x/170)*H*.035 - Math.sin(x/47)*H*.008);
   l.lineTo(W,hz); l.fill();
+  if (les.width) {   // fotka lesa místo kreslených smrků
+    const v = Math.min(H*.2, W*les.height/les.width*1.5);
+    l.drawImage(les, 0, hz-v, W, v);
+  } else {
   // stromy na kopcích: dvě řady smrků
   const kopec = x => hz - H*.09 - Math.sin(x/170)*H*.035 - Math.sin(x/47)*H*.008;
   for (const [barva, posun, krok] of [['#0c1730', 2, 7], ['#091226', H*.035, 9]]) {
@@ -28,6 +33,7 @@ function resize() {
       l.fill();
     }
     l.fillRect(0, hz-H*.02, W, H*.02);
+  }
   }
   // město na druhém břehu: dvě řady paneláků
   const panelaky = (barva, maxH, svit) => {
@@ -84,6 +90,9 @@ resize();
 addEventListener('resize', resize);
 foto.onload = resize;
 foto.src = 'my.png';
+les.onload = resize;
+les.src = 'les.png';
+mesicFoto.src = 'mesic.png';
 
 function burst(x, y) {
   const hue = [40,40,350,205,280,150][Math.floor(rnd(0,6))];
@@ -121,7 +130,7 @@ function mesic(x, y, r) {
   const z = ctx.createRadialGradient(x,y,r*.8,x,y,r*6);
   z.addColorStop(0,'rgba(255,232,190,.35)'); z.addColorStop(1,'transparent');
   ctx.fillStyle = z; ctx.fillRect(x-r*6,y-r*6,r*12,r*12);
-  ctx.drawImage(luna, x-r, y-r, r*2, r*2);
+  ctx.drawImage(mesicFoto.width ? mesicFoto : luna, x-r, y-r, r*2, r*2);
 }
 function draw(t) {
   // světelné stopy pomalu mizí
