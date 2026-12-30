@@ -129,6 +129,15 @@ body:has(.ov.on) #zBtn,body:has(#zv) #zBtn,body:has(#zv) main,body:has(#zv) #map
 #zv .z-zmacek[data-k="1"]{clip-path:polygon(12% 9%,46% 14%,85% 7%,90% 36%,82% 54%,93% 87%,60% 83%,30% 94%,16% 72%,6% 55%,17% 32%);transform:rotate(9deg) scale(.86)}
 #zv .z-zmacek[data-k="2"]{clip-path:polygon(5% 4%,48% 6%,94% 3%,96% 34%,92% 56%,97% 95%,56% 92%,12% 97%,8% 70%,3% 52%,7% 28%);transform:rotate(-4deg) scale(.95)}
 #zv .z-zmacek[data-k="3"]{clip-path:polygon(0 0,50% 1%,100% 0,99% 33%,100% 56%,100% 100%,50% 99%,0 100%,1% 70%,0 52%,1% 28%);transform:none}
+/* struktura zmačkaného papíru: záhyby nasvícené ze strany + ostré hrany */
+#zv .z-zmacek{position:relative;flex:none;isolation:isolate;filter:brightness(1.04);text-shadow:0 1px 0 #fff8;line-height:1.3;
+ background:
+  linear-gradient(112deg,transparent 30%,#fff9 30.5%,#6e43102e 31%,transparent 44%),
+  linear-gradient(64deg,transparent 52%,#6e431038 52.5%,#fff8 53%,transparent 66%),
+  linear-gradient(168deg,transparent 61%,#fff7 61.4%,#6e431030 62%,transparent 76%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='320'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='5' seed='8'/%3E%3CfeDiffuseLighting surfaceScale='7' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") center/cover,
+  radial-gradient(ellipse at 40% 35%,#fff4d2,#ecd199 65%,#c49a58);
+ background-blend-mode:normal,normal,normal,multiply,normal}
 /* poslední obrazovka */
 #zv .z-napis strong,#zv .z-napis small{display:block;animation:z-slovo 2.5s ease both;animation-delay:9s}
 #zv .z-napis strong{font:400 clamp(2rem,8vw,3.4rem)/1.2 'Great Vibes',cursive;color:#ffe2a8}
