@@ -237,9 +237,6 @@ add(document.head, 'style', `
 .peceticka{width:64px;height:64px;margin:18px auto 0;border-radius:50%;display:grid;place-items:center;font-size:2.2rem;color:#f5c9c9;background:radial-gradient(circle at 35% 30%,#c23a4b,#640a1a);box-shadow:0 4px 9px #0007}
 `);
 add(document.head, 'style', `
-.lux .tag.foto-m{width:27%;padding:5px 5px 3px;background:#fffaf0;border:1px solid #d9b45a;outline:0;border-radius:4px;color:#4a2f17;box-shadow:0 8px 18px #000c;rotate:4deg;animation:polozit 1s backwards}
-.lux .tag.foto-m img,.lux .tag.foto-m span{display:block;width:100%;aspect-ratio:1;object-fit:cover}.foto-m span{display:grid!important;place-items:center;font-size:2rem;color:#a32c52;background:#f3dfae}
-.lux .tag.foto-m b{color:#6e1a2c;font:700 .62rem Cinzel,serif}.foto-m div,.foto-m small{display:none}
 canvas.game{border-radius:22px;border:3px solid #f3d58e;outline:1px solid #d9b45a;outline-offset:5px}
 .obalka.chycena.pryc{transition:opacity 1.1s,scale 1.1s;opacity:0;scale:1.5}
 .veta{animation:inkoust 1.6s ease both}
@@ -270,7 +267,7 @@ function shape(type, x, y, s, col) {
   if (type === 'lantern') { c.moveTo(-s * .7, -s * .6); c.quadraticCurveTo(0, -s * 1.5, s * .7, -s * .6); c.lineTo(s * .45, s * .8); c.lineTo(-s * .45, s * .8); }
   const g = c.createRadialGradient(-s * .3, -s * .4, s * .05, 0, 0, s * 1.3);
   g.addColorStop(0, '#fff'); g.addColorStop(.35, col); g.addColorStop(1, col);
-  c.fillStyle = g; c.shadowBlur = s; c.fill();
+  c.fillStyle = g; c.shadowBlur = s / 3; c.fill();
   c.shadowBlur = 0; c.lineWidth = 1; c.strokeStyle = '#ffffff88'; c.stroke();
   if (type === 'lantern') { c.fillStyle = '#fff3b0'; c.shadowColor = '#ffd04d'; c.shadowBlur = 20; c.beginPath(); c.ellipse(0, s * .45, s * .18, s * .32, 0, 0, 7); c.fill(); }
   c.restore();
@@ -282,26 +279,28 @@ function noc(x, W, H, t, rachejtle) {
   x.fillStyle = bg; x.fillRect(0, 0, W, h);
   for (let i = 0; i < 110; i++) { x.globalAlpha = .45 + .4 * Math.sin(t / 700 + i * 7); x.fillStyle = '#fff'; x.fillRect((i * 97.3) % W, (i * 53.7) % (h * .9), i % 11 ? 1.2 : 2.4, i % 11 ? 1.2 : 2.4); }
   x.globalAlpha = 1;
-  x.save(); x.shadowColor = '#ffe9b8'; x.shadowBlur = 35; x.fillStyle = '#fff3d2'; x.beginPath(); x.arc(W * .83, h * .2, Math.min(W, H) * .045, 0, 7); x.fill(); x.restore();
+  x.save(); x.fillStyle = '#ffe9b833'; x.beginPath(); x.arc(W * .83, h * .2, Math.min(W, H) * .075, 0, 7); x.fill(); x.fillStyle = '#fff3d2'; x.beginPath(); x.arc(W * .83, h * .2, Math.min(W, H) * .045, 0, 7); x.fill(); x.restore();
   if (rachejtle.length < 4 && Math.random() < .02) rachejtle.push({ x:W * (.1 + Math.random() * .8), y:h * (.15 + Math.random() * .45), a:0, hue:Math.random() * 360 });
   x.save(); x.globalCompositeOperation = 'lighter';
   for (const f of rachejtle) {
     f.a += .008;
     if (f.a < .25) { const y = h - (h - f.y) * Math.sin(f.a * 2 * Math.PI); x.fillStyle = '#ffd58a'; x.fillRect(f.x, y, 2, 9); continue; }
     const p = (f.a - .25) / .75, R = Math.min(W, H) * .2 * (1 - (1 - p) ** 3);
-    for (let i = 0; i < 48; i++) { const u = i * .2618, r = R * (i < 24 ? 1 : .6); x.fillStyle = `hsla(${f.hue + (i < 24 ? 0 : 50)},100%,72%,${1 - p})`; x.beginPath(); x.arc(f.x + Math.cos(u) * r, f.y + Math.sin(u) * r + p * p * 30, 2.2 * (1 - p) + .5, 0, 7); x.fill(); }
+    for (let i = 0; i < 48; i++) { const u = i * .2618, r = R * (i < 24 ? 1 : .6); x.fillStyle = `hsla(${f.hue + (i < 24 ? 0 : 50)},100%,72%,${1 - p})`; const d = 4 * (1 - p) + 1; x.fillRect(f.x + Math.cos(u) * r - d / 2, f.y + Math.sin(u) * r + p * p * 30 - d / 2, d, d); }
   }
   x.restore();
   for (let i = rachejtle.length; i--;) if (rachejtle[i].a >= 1) rachejtle.splice(i, 1);
   x.fillStyle = '#070a20'; x.beginPath(); x.moveTo(0, h); for (let a = 0; a <= W + 12; a += 12) x.lineTo(a, h - 9 - Math.abs(Math.sin(a * .031) * 9 + Math.sin(a * .11) * 4)); x.lineTo(W, h); x.fill();
   x.fillStyle = '#0a1030'; x.fillRect(0, h, W, H - h);
   x.globalAlpha = .65;
-  for (let y = 0; y < H - h; y += 3) { const sy = Math.max(0, h - 3 - y * 1.4); x.drawImage(x.canvas, 0, sy * k, W * k, 3 * k, Math.sin(y * .19 - t / 420) * (1 + y * .05), h + y, W, 3.5); }
+  for (let y = 0; y < H - h; y += 7) { const sy = Math.max(0, h - 7 - y * 1.4); x.drawImage(x.canvas, 0, sy * k, W * k, 7 * k, Math.sin(y * .19 - t / 420) * (1 + y * .05), h + y, W, 7.5); }
   x.globalAlpha = 1;
   const v = x.createLinearGradient(0, h, 0, H); v.addColorStop(0, '#2a3a8022'); v.addColorStop(1, '#02041acc'); x.fillStyle = v; x.fillRect(0, h, W, H - h);
   x.fillStyle = '#cfe0ff33'; for (let i = 0; i < 26; i++) x.fillRect((i * 83 + Math.sin(t / 900 + i) * 14) % W, h + 6 + (i * 37) % Math.max(1, H - h - 8), 14 + i % 4 * 8, 1);
 }
-function scene(t) { noc(c, 320, 360, t, sky); }
+const zadni = document.createElement('canvas'); zadni.width = 320; zadni.height = 360;
+const zx = zadni.getContext('2d'); let zcas = 0;
+function scene(t) { if (t - zcas > 60) { zcas = t; noc(zx, 320, 360, t, sky); } c.drawImage(zadni, 0, 0, 320, 360); }
 const spark = (x, y, col = '#ffd58a', n = 20, v = 3) => { for (let i = 0; i < n; i++) parts.push({ x, y, vx:rnd(-v, v), vy:rnd(-v, v), a:1, col }); };
 
 // ----- hry (každá zvlášť) -----
@@ -409,11 +408,27 @@ try { done = JSON.parse(localStorage.getItem('mise2')) || []; } catch {}
 const ov = add(document.body, 'div', '', 'ov'), paper = add(ov, 'div', '', 'paper');
 const nebe = document.createElement('canvas'); nebe.className = 'nebe'; ov.prepend(nebe);
 const nx = nebe.getContext('2d'), salvy = [];
+let posledni = 0;
 const kresli = t => {
-  if (ov.classList.contains('on')) { if (nebe.width !== innerWidth || nebe.height !== innerHeight) { nebe.width = innerWidth; nebe.height = innerHeight; } noc(nx, nebe.width, nebe.height, t, salvy); }
+  if (ov.classList.contains('on') && t - posledni > 48) {
+    posledni = t; const w = Math.round(innerWidth / 2), h = Math.round(innerHeight / 2);
+    if (nebe.width !== w || nebe.height !== h) { nebe.width = w; nebe.height = h; }
+    noc(nx, w, h, t, salvy);
+  }
   requestAnimationFrame(kresli);
 };
 requestAnimationFrame(kresli);
+// když je mapa otevřená, pozadí pod ní se nekreslí a výbuchy jdou rovnou na oblohu nad řekou
+const pozadi = window.draw, vybuch = window.burst;
+let pozadiCas = 0;
+window.draw = t => {
+  if (ov.classList.contains('on') || t - pozadiCas < 30) return requestAnimationFrame(window.draw);
+  pozadiCas = t; pozadi(t);
+};
+window.burst = (x, y) => {
+  if (!ov.classList.contains('on')) return vybuch(x, y);
+  if (salvy.length < 6) salvy.push({ x:x / 2, y:Math.min(y, innerHeight * .5) / 2, a:.25, hue:rnd(0, 360) });
+};
 add(document.head, 'style', `
 .nebe{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .ov.on{animation:plynule .9s ease}@keyframes plynule{from{opacity:0}}
@@ -430,7 +445,24 @@ canvas.game{width:min(360px,100%,50vh);border-radius:22px}
 @keyframes padat{to{transform:translate(60px,110vh) rotate(420deg)}}
 .dni{text-align:center;font-size:1.7rem;color:#7a1f36;margin-top:18px}
 `);
-const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; paper.className = 'paper'; add(paper, 'h2', t); };
+add(document.head, 'style', `
+.paper.lux,.paper.noc{backdrop-filter:none}
+.ov:before,.ov:after{display:none}
+.paper button,#mapBtn{animation:none}
+.mapa .pin,.mapa .pin:disabled,.mapa .pin:enabled:not(.got){filter:none;animation:none}
+.mapa .pin:disabled{opacity:.7}
+.lux .mapa .pin:enabled:not(.got){box-shadow:0 0 0 4px #fff3a8,0 0 16px #ffd04d}
+.kolem{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.kolem figure{position:absolute;width:clamp(92px,min(21vw,23vh),250px);padding:6px 6px 20px;background:#fffaf0;box-shadow:0 0 22px #ffd58a66,0 12px 26px #000c;animation:polozit 1.1s backwards}
+.kolem img,.kolem span{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.kolem span{display:grid;place-items:center;background:#f3dfae;color:#a32c52;font-size:2.4rem}
+@media(min-width:900px){.kolem figure:nth-child(even){margin:0 12vw}}
+.paper.lux{width:min(560px,72%);padding:16px 6px}
+.lux h2{font-size:clamp(1.7rem,8vw,3rem)!important}
+.lux .nav button{font-size:.8rem;padding:7px 10px;margin:3px}
+.lux .tag{font-size:clamp(.55rem,2.5vw,.95rem);padding:5px 3px}.lux .tag b{font-size:.95em}
+`);
+const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; paper.className = 'paper'; ov.querySelector('.kolem')?.remove(); add(paper, 'h2', t); };
 let unfolded = false, sky = [];
 function crumple() {
   header('Někdo ti poslal mapu…'); paper.className = 'paper bare';
@@ -563,9 +595,12 @@ function medailon(x, type, lit) {
   x.strokeStyle = '#bcd4ff77'; x.lineWidth = 1; for (let y = 73; y < 100; y += 5) { x.beginPath(); x.moveTo(12 + y % 17, y); x.lineTo(40 + y % 29, y); x.moveTo(58, y + 2); x.lineTo(70 + y % 23, y + 2); x.stroke(); }
   x.restore();
 }
+const oblaka = document.createElement('canvas'); oblaka.width = 400; oblaka.height = 1640;
+{ const x = oblaka.getContext('2d');
+  for (let i = 0; i < 180; i++) { const a = i * 137 % 360 + 20, b = 130 + i * 271 % 1450, g = x.createRadialGradient(a, b, 0, a, b, 45); g.addColorStop(0, '#8d86c040'); g.addColorStop(1, '#8d86c000'); x.fillStyle = g; x.fillRect(a - 45, b - 45, 90, 90); } }
 function fog(x, fresh, k) {
   x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 400, 1640); x.fillStyle = '#05071866'; x.fillRect(20, 85, 360, 1535);
-  for (let i = 0; i < 180; i++) { const a = i * 137 % 360 + 20, b = 130 + i * 271 % 1450, g = x.createRadialGradient(a, b, 0, a, b, 45); g.addColorStop(0, '#8d86c040'); g.addColorStop(1, '#8d86c000'); x.fillStyle = g; x.fillRect(a - 45, b - 45, 90, 90); }
+  x.drawImage(oblaka, 0, 0);
   x.globalCompositeOperation = 'destination-out';
   P.forEach(([a, b], i) => {
     const open = admin || Date.now() >= START.getTime() + i * 3600000;
@@ -578,10 +613,17 @@ let seen = [];
 function map() {
   if (!unfolded) return crumple();
   header('Mapa naší mise'); paper.className = 'paper lux';
+  const kolem = add(ov, 'div', '', 'kolem');
+  done.forEach(i => {
+    const f = add(kolem, 'figure'), im = add(f, 'img'); im.alt = 'naše fotka';
+    f.style.top = 2 + (i >> 1) * 15.8 + '%'; f.style[i % 2 ? 'right' : 'left'] = [1, 6, 2][(i >> 1) % 3] + '%';
+    f.style.rotate = [-8, 6, -4, 9, -6, 5][i % 6] + 'deg';
+    im.onerror = () => { im.remove(); add(f, 'span', '♥'); }; im.src = `fotky/${i + 1}.jpg`;
+  });
   add(paper, 'div', `Prozkoumáno ${done.length} z 12 míst`, 'progress').style.setProperty('--p', done.length / 12 * 100 + '%');
   const nav = add(paper, 'div', '', 'nav');
   const mapa = add(paper, 'div', '', 'mapa');
-  const layer = () => { const e = add(mapa, 'canvas'); e.width = 800; e.height = 3280; const x = e.getContext('2d'); x.scale(2, 2); return x; };
+  const layer = () => { const e = add(mapa, 'canvas'); e.width = 600; e.height = 2460; const x = e.getContext('2d'); x.scale(1.5, 1.5); return x; };
   landscape(layer());
   const mlha = layer(), fresh = done.filter(i => !seen.includes(i)); seen = [...done];
   let t0; const clear = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 2200); fog(mlha, fresh, k); if (k < 1 && fresh.length) raf = requestAnimationFrame(clear); };
@@ -595,10 +637,6 @@ function map() {
     add(tag, 'b', MISTA[i]); add(tag, 'div', name); add(tag, 'small', `${got ? '✓ objeveno · ' : ''}${(START.getHours() + i) % 24}:00`); const when = add(tag, 'div');
     pin.onclick = () => !got ? intro(i) : i === 11 ? envelope() : play(i);
     tag.onclick = () => pin.click(); tag.style.cursor = 'pointer';
-    if (got) {
-      tag.className = 'tag foto-m'; tag.style.left = i % 2 ? '31%' : '42%';
-      const im = document.createElement('img'); im.alt = MISTA[i]; im.onerror = () => { const n = document.createElement('span'); n.textContent = '♥'; im.replaceWith(n); }; im.src = `fotky/${i + 1}.jpg`; tag.prepend(im);
-    }
     waiting.push({ i, b:pin, when });
     if (!got && next === undefined) next = pin;
   });
@@ -665,7 +703,7 @@ function envelope() {
   env.onkeydown = e => { if (e.key === 'Enter') chyt(); };
 }
 function platky(kolik) {
-  for (let i = 0; i < kolik; i++) {
+  for (let i = 0; i < kolik / 2; i++) {
     const s = add(ov, 'span', ['🌸','♥','✨','🌹'][i % 4], 'platek');
     s.style.left = rnd(0, 92) + '%'; s.style.color = '#ff6f9c'; s.style.fontSize = rnd(14, 26) + 'px';
     s.style.animationDuration = rnd(6, 11) + 's'; s.style.animationDelay = rnd(0, 4) + 's';
