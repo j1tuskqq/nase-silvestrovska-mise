@@ -381,9 +381,10 @@ const spark = (x, y, col = '#ffd58a', n = 20, v = 3) => { for (let i = 0; i < n;
 // ----- hry (každá zvlášť) -----
 function lampiony(win) {
   let n = 0; const L = Array.from({length:7}, () => ({ x:rnd(30,290), y:rnd(80,400), v:rnd(1,2.2) }));
-  return { draw() { for (const l of L) { l.y -= l.v; if (l.y < -30) l.y = 390; shape('lantern', l.x + Math.sin(l.y / 30) * 8, l.y, 22, '#ff9d4d'); } text(`Lampiony: ${n}/18`); },
+  return { draw() { for (const l of L) { l.y -= l.v * 1.5 * KROK; if (l.y < -30) l.y = 390; shape('lantern', l.x + Math.sin(l.y / 30) * 8, l.y, 22, '#ff9d4d'); } text(`Lampiony: ${n}/18`); },
     down(p) { for (const l of L) if (near(p, l.x, l.y, 30)) { spark(l.x, l.y); l.y = 390; l.x = rnd(30,290); if (++n === 18) win(); } } };
 }
+let KROK = 1;   // kolik "60fps snímků" uběhlo: na pomalém telefonu hry nezpomalí
 function prskavka(win) {
   const P = Array.from({length:50}, (_, i) => { const [x, y] = heartPt(i / 50 * 6.283, 8); return { x:160 + x, y:180 + y }; }); let held;
   const go = p => { if (!held) return; spark(p.x, p.y, '#fff3b0', 5); for (const q of P) if (near(p, q.x, q.y, 13)) q.on = 1; if (P.every(q => q.on)) win(); };
@@ -392,14 +393,14 @@ function prskavka(win) {
 }
 function sklenice(win) {
   let x = 160, n = 0; const s = { x:160, y:0 };
-  return { draw() { s.y += 2.6 + n * .15; if (near(s, x, 310, 30)) { n++; spark(x, 300); s.y = 400; if (n === 18) win(); }
+  return { draw() { s.y += (3.6 + n * .15) * KROK; if (near(s, x, 310, 30)) { n++; spark(x, 300); s.y = 400; if (n === 18) win(); }
       if (s.y > 370) { s.y = 40; s.x = rnd(30,290); } shape('star', s.x, s.y, 14, '#ffe27a');
       c.strokeStyle = '#bfe3ff'; c.lineWidth = 3; c.strokeRect(x - 28, 290, 56, 60); c.fillStyle = '#ffe27a66'; c.fillRect(x - 26, 348 - n * 3, 52, n * 4.5); text(`Chyť hvězdy: ${n}/18`); },
     down(p) { x = p.x; }, move(p) { x = p.x; } };
 }
 function olovo(win) {
   let k = 0, held;
-  return { draw(t) { if (held && k < 1) { k += .0032; spark(160 + rnd(-40,40), 280, '#ff7a2f', 1); if (k >= 1) win(); }
+  return { draw(t) { if (held && k < 1) { k = Math.min(1, k + .007 * KROK); spark(160 + rnd(-40,40), 280, '#ff7a2f', 1); if (k >= 1) win(); }
       c.fillStyle = '#cfd8e6'; c.shadowColor = '#ff8c3a'; c.shadowBlur = 30 * k; c.beginPath();
       for (let a = 0; a < 6.3; a += .1) { const [x, y] = heartPt(a, 6), r = 50 + Math.sin(a * 5 + t / 200) * 14; c.lineTo(160 + x * k + Math.sin(a) * r * (1 - k), 180 + y * k - Math.cos(a) * r * (1 - k)); }
       c.fill(); c.shadowBlur = 0; text(k < 1 ? 'Drž prst a roztav olovo' : 'Vyšlo ti srdce!'); },
@@ -420,7 +421,7 @@ function zamek(win) {
 }
 function pripitek(win) {
   let k = 0, n = 0, held, msg = 'Drž a nalij po rysku';
-  return { draw() { if (held) k = Math.min(1, k + .008); const h = k * 180, g = c.createLinearGradient(110, 0, 210, 0); g.addColorStop(0, '#d99a2b'); g.addColorStop(.4, '#ffe9a0'); g.addColorStop(1, '#c8861f'); c.fillStyle = g; c.fillRect(110, 280 - h, 100, h); if (h > 4) { c.fillStyle = '#fff8e0'; c.fillRect(110, 280 - h, 100, 5); } c.fillStyle = '#dff1ff'; c.fillRect(156, 282, 8, 26); c.fillRect(130, 306, 60, 6); c.fillStyle = '#ffffff33'; c.fillRect(118, 98, 8, 170);
+  return { draw() { if (held) k = Math.min(1, k + .01 * KROK); const h = k * 180, g = c.createLinearGradient(110, 0, 210, 0); g.addColorStop(0, '#d99a2b'); g.addColorStop(.4, '#ffe9a0'); g.addColorStop(1, '#c8861f'); c.fillStyle = g; c.fillRect(110, 280 - h, 100, h); if (h > 4) { c.fillStyle = '#fff8e0'; c.fillRect(110, 280 - h, 100, 5); } c.fillStyle = '#dff1ff'; c.fillRect(156, 282, 8, 26); c.fillRect(130, 306, 60, 6); c.fillStyle = '#ffffff33'; c.fillRect(118, 98, 8, 170);
       for (let i = 0; i < 8 && k > .1; i++) circle(rnd(115,205), rnd(280 - h, 280), 2, '#fff8');
       c.strokeStyle = '#dff1ff'; c.lineWidth = 4; c.strokeRect(108, 90, 104, 192); c.fillStyle = '#ff7aa8'; c.fillRect(96, 135, 128, 3); text(msg); text(`${n}/4 skleniček`, 160, 330); },
     down() { if (n < 4) { held = 1; k = 0; } },
@@ -428,7 +429,7 @@ function pripitek(win) {
 }
 function rakety(win) {
   let y = 360, x = 160, n = 0;
-  return { draw() { if (n < 8) y -= 3.4 + n * .4; if (y < 0) { y = 370; x = rnd(50,270); }
+  return { draw() { if (n < 8) y -= (3.8 + n * .4) * KROK; if (y < 0) { y = 370; x = rnd(50,270); }
       c.strokeStyle = '#ffd58a'; c.lineWidth = 3; c.beginPath(); c.arc(x, 120, 30, 0, 7); c.stroke(); spark(x, y + 12, '#ff9d4d', 1, 1); shape('star', x, y, 12, '#fff'); text(`Odpal v kruhu: ${n}/8`); },
     down() { if (n < 8 && Math.abs(y - 120) < 26) { spark(x, y, `hsl(${rnd(0,360)},100%,70%)`, 120, 5); y = 370; x = rnd(50,270); if (++n === 8) win(); } } };
 }
@@ -452,21 +453,21 @@ function pexeso(win) {
 }
 function prani(win) {
   let k = 0, held, done, y = 250, v = .6, s = 1;
-  return { draw() { if (!done) k = held ? Math.min(1, k + .007) : Math.max(0, k - .01); if (k === 1 && !done) { done = 1; win(); }
-      if (done) { v += .03; y -= v; s = Math.max(.25, s - .003); }   // po vzlétnutí zrychluje, zmenšuje se a odletí pryč
+  return { draw() { if (!done) k = held ? Math.min(1, k + .013 * KROK) : Math.max(0, k - .01 * KROK); if (k === 1 && !done) { done = 1; win(); }
+      if (done) { v += .09 * KROK; y -= v * KROK; s = Math.max(.25, s - .006 * KROK); }   // po vzlétnutí zrychluje, zmenšuje se a odletí pryč
       if (y > -90) shape('lantern', 160 + (done ? Math.sin(y / 35) * 22 : 0), y, (40 + k * 20) * s, `hsl(28,100%,${30 + k * 35}%)`);
       if (done) text('Přání letí ke hvězdám ✨'); else { text('Mysli na přání pro nás'); text('a drž, dokud lampion nevzlétne', 160, 52); } },
     down() { held = 1; }, up() { held = 0; } };
 }
 function pulnoc(win) {
   let a = 2, n = 0;
-  return { draw() { if (n < 5) a = (a + .035 + n * .01) % 6.283; circle(160, 195, 120, '#101a3c'); for (let i = 0; i < 12; i++) circle(160 + Math.sin(i * .5236) * 100, 195 - Math.cos(i * .5236) * 100, i ? 4 : 10, i ? '#8fa8e0' : '#ffd58a');
+  return { draw() { if (n < 5) a = (a + (.04 + n * .01) * KROK) % 6.283; circle(160, 195, 120, '#101a3c'); for (let i = 0; i < 12; i++) circle(160 + Math.sin(i * .5236) * 100, 195 - Math.cos(i * .5236) * 100, i ? 4 : 10, i ? '#8fa8e0' : '#ffd58a');
       c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.moveTo(160, 195); c.lineTo(160 + Math.sin(a) * 85, 195 - Math.cos(a) * 85); c.stroke(); text(`Zastav o půlnoci: ${n}/5`); },
     down() { if (n < 5 && (a < .2 || a > 6.08)) { spark(160, 95, '#ffd58a', 60, 4); a = 2; if (++n === 5) win(); } } };
 }
 function finale(win) {
   let k = 0, held, done;
-  return { draw(t) { if (!done) k = held ? Math.min(12, k + .025) : Math.max(0, k - .03);
+  return { draw(t) { if (!done) k = held ? Math.min(12, k + .07 * KROK) : Math.max(0, k - .03 * KROK);
       for (let i = 0; i < 12; i++) { const [x, y] = heartPt(i / 12 * 6.283, 8.5); const on = i < k; shape('star', 160 + x, 185 + y, on ? 13 : 7, on ? '#ffd58a' : '#6d7fb5'); }
       shape('heart', 160, 180, 30 + k * 4 + Math.sin(t / 150) * (held ? 5 : 2), '#ff5d8f');
       if (held && Math.random() < k / 100) spark(rnd(30,290), rnd(40,320), `hsl(${rnd(0,360)},100%,70%)`, 50, 4);
@@ -985,7 +986,7 @@ function play(i) {
     const img = document.createElement('img'); img.onerror = () => { img.remove(); win.append(`chybí ${i + 1}.jpg`); }; img.src = `${i + 1}.jpg`; win.prepend(img);
     pol.className = 'pol opened'; cap.textContent = 'Odemčeno!';
     let n = 0; const s = PSANICKA_MISI[i];
-    const type = () => { letter.textContent = s.slice(0, ++n); if (n < s.length) setTimeout(type, 55); }; setTimeout(type, 1800);
+    const type = () => { letter.textContent = s.slice(0, ++n); if (n < s.length) setTimeout(type, 28); }; setTimeout(type, 900);
   };
   if (got) return reveal();
   // telefon na šířku = široká hrací plocha
@@ -1007,7 +1008,9 @@ function play(i) {
   cv.onpointerup = cv.onpointercancel = () => g.up?.();
   cv.oncontextmenu = e => e.preventDefault();
   let pozadiHry = -1e9;
+  let posledni = 0;
   const loop = t => {
+    KROK = posledni ? Math.min(4, (t - posledni) / 16.67) : 1; posledni = t;
     if (!SLABY || t - pozadiHry > 66) { pozadiHry = t; c = zctx; scene(t); c = ctx; }   // na telefonu se kulisa překresluje 15× za sekundu
     ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.drawImage(zadni, dx, 0, 320, 360);
     if (dx) {   // po stranách pokračuje nebe a zrcadlí se jen město s vodou, ať nejsou dva měsíce
@@ -1018,9 +1021,9 @@ function play(i) {
     }
     ctx.translate(dx, 0);
     g.draw(t);
-    parts = parts.filter(p => (p.a -= .02) > 0);
+    parts = parts.filter(p => (p.a -= .02 * KROK) > 0);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    for (const p of parts) { p.x += p.vx; p.y += p.vy += .05; c.globalAlpha = p.a; c.strokeStyle = p.col; c.lineWidth = 2.5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * 3, p.y - p.vy * 3); c.stroke(); circle(p.x, p.y, 1.8, '#fff'); }
+    for (const p of parts) { p.x += p.vx * KROK; p.y += (p.vy += .05 * KROK) * KROK; c.globalAlpha = p.a; c.strokeStyle = p.col; c.lineWidth = 2.5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * 3, p.y - p.vy * 3); c.stroke(); circle(p.x, p.y, 1.8, '#fff'); }
     c.globalCompositeOperation = 'source-over';
     c.globalAlpha = 1; raf = requestAnimationFrame(loop);
   };
