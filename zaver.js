@@ -30,7 +30,7 @@
     if (zv) zv.querySelectorAll('.z-svitek,.z-napoveda,.z-vrstva,.z-oznam').forEach(e => e.remove());
   };
   const stranka = () => {   // nová "stránka" uvnitř kapitoly
-    uklid(); scena.innerHTML = ''; scena.scrollTop = 0; scena.classList.remove('z-pryc');
+    uklid(); scena.innerHTML = ''; scena.scrollTop = 0; scena.classList.remove('z-pryc', 'z-odlet');
     obsah = E(scena, 'div', 'z-obsah'); return obsah;
   };
 
@@ -228,7 +228,13 @@
     const b = E(vrstva, 'button', 'z-btn', 'Schovat dopis');
     b.onclick = () => {
       b.disabled = true; vrstva.classList.add('z-pryc');
-      za(1200, () => {
+      const prechod = faze !== 'final';
+      if (prechod) {   // dopis vzlétne, osa se rozplyne, z dopisu zbudou jiskry
+        scena.classList.add('z-odlet');
+        za(700, () => trpyt(W / 2, H * .3, 140));
+        za(1200, () => trpyt(W / 2, H * .3, 60));
+      }
+      za(prechod ? 1800 : 1200, () => {
         vrstva.remove();
         if (faze === 'final') return;   // jen si ho četl znovu
         stav.dopis = true; uloz(); show();
@@ -287,7 +293,7 @@
 
   // scénář: [sekunda, x (0–1), výška (0 = nahoře), druh, velikost]
   function scenar() {
-    const s = [[.8, .5, .3, 'pivonka', .9], [2.8, .24, .34, 'chryzantema', .85], [3.3, .76, .34, 'chryzantema', .85], [5.4, .5, .22, 'prstenec', 1.1]];
+    const s = [[.15, .5, .3, 'pivonka', .9], [2.8, .24, .34, 'chryzantema', .85], [3.3, .76, .34, 'chryzantema', .85], [5.4, .5, .22, 'prstenec', 1.1]];
     const typy = ['pivonka', 'chryzantema', 'prstenec'];
     for (let i = 0; i < 7; i++) s.push([7.4 + i * .75, [.2, .74, .42, .84, .16, .62, .36][i], rnd(.16, .42), typy[i % 3], rnd(.7, .95)]);
     s.push([13.4, .5, .3, 'srdce', 1.15], [15.8, .2, .36, 'palma', 1], [16.2, .8, .36, 'palma', 1], [17.6, .5, .2, 'palma', 1.15],

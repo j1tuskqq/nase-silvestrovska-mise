@@ -146,3 +146,9 @@ body:has(.ov.on) #zBtn,body:has(#zv) #zBtn,body:has(#zv) main,body:has(#zv) #map
 /* dokud dopis létá, jiskry jsou nad fotkami (pod dopisem a nápovědou) */
 #zv.z-leti canvas:nth-of-type(2){z-index:6}
 #zv .z-zmacek{white-space:pre-line}
+/* plynulý přechod z časové osy do ohňostroje */
+#zv .z-scena.z-odlet{opacity:0;transform:scale(.88);pointer-events:none;transition:opacity 1.6s ease,transform 1.8s ease}
+#zv .z-vrstva.z-pryc{transition:opacity 1.3s ease .2s}
+#zv .z-vrstva.z-pryc .z-pergamen{animation:z-vzlet 1.4s cubic-bezier(.55,0,.35,1) forwards}
+@keyframes z-vzlet{25%{transform:translateY(3vh) scale(.96);opacity:1}100%{transform:translateY(-22vh) scale(.04) rotate(-8deg);opacity:0;filter:brightness(2.5)}}
+#zv.z-show .z-obsah>*{animation:none}
