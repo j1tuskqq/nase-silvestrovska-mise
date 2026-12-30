@@ -719,7 +719,9 @@ function crumple() {
   requestAnimationFrame(utika);
   ball.onclick = () => {
     if (chycena) return rozbal();
-    chycena = true; ball.style.transition = 'translate .8s, scale .8s'; ball.style.translate = '0 0'; ball.style.scale = '1';
+    chycena = true; zacali = true; btn.hidden = false;   // chycená mapa odemkne tlačítko Mapa
+    if (!admin) try { localStorage.setItem('zacali', 1); } catch {}
+    ball.style.transition = 'translate .8s, scale .8s'; ball.style.translate = '0 0'; ball.style.scale = '1';
     hint.textContent = 'Máš ji! Teď ji klepáním rozbal.'; burst(innerWidth / 2, innerHeight / 3);
   };
   ball.onpointerdown = e => { if (!chycena) { e.preventDefault(); ball.onclick(); ball.dataset.hned = 1; } };
@@ -1050,19 +1052,16 @@ const open = () => { map(); ov.classList.add('on'); };
 const btn = add(document.body, 'button', 'Mapa (M)'); btn.id = 'mapBtn'; btn.onclick = open;
 // mapa se zpřístupní až po „Začít naši misi“
 let zacali = false;
-try { zacali = !!localStorage.getItem('zacali') || done.length > 0; } catch {}
+try { zacali = !!localStorage.getItem('zacali'); } catch {}
 btn.hidden = !zacali;
 add(document.head, 'style', `.uvod{list-style:none;text-align:left;max-width:420px;margin:14px auto;font-size:1.2rem}.uvod li{padding:9px 12px;margin:7px 0;border:1px solid #e8c47466;border-radius:12px;background:#ffffff0d;animation:rise .6s backwards}#mapBtn[hidden]{display:none}`);
 document.getElementById('start').addEventListener('click', () => {
-  if (zacali) return open();
   ov.classList.add('on'); header('Vítej v našem příběhu'); paper.className = 'paper noc';
   add(paper, 'p', 'Josífku, tohle dobrodružství jsem připravila jen pro tebe. Čeká tě:');
   const ul = add(paper, 'ul', '', 'uvod');
   ['🗺️ Pohádková mapa, kterou budeš postupně odkrývat', '⭐ Úrovně a odměny za každý úspěch', '🎯 Dvanáct misí s úkoly, každou hodinu od 12:00 jedna', '📸 Naše společné vzpomínky', '🤫 Překvapení a tajné kapitoly', '🎁 A na úplném konci něco výjimečného']
     .forEach((t, n) => add(ul, 'li', t).style.animationDelay = .3 + n * .35 + 's');
   add(paper, 'button', 'Začít naši misi').onclick = () => {
-    zacali = true; btn.hidden = false;
-    if (!admin) try { localStorage.setItem('zacali', 1); } catch {}
     map();
   };
 });

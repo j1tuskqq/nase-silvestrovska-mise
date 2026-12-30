@@ -516,15 +516,8 @@
     zv.remove(); zv = null; faze = 'klid'; tlacitko();
   }
 
-  // tlačítko na úvodní stránce pro návrat do kapitoly
-  function tlacitko() {
-    let ukazat = nacti().zacato;
-    try { ukazat ||= (JSON.parse(localStorage.getItem('mise2')) || []).length >= 12; } catch {}
-    const stary = document.getElementById('zBtn');
-    if (!ukazat) return stary?.remove();
-    if (stary) return;
-    const b = E(document.body, 'button', '', '✨ Naše finále'); b.id = 'zBtn'; b.onclick = () => otevri();
-  }
+  // do finále se chodí jen přes hru (poslední místo na mapě), tlačítko na úvodní stránce není
+  function tlacitko() {}
 
   // dokud je kapitola otevřená, klávesy M a Esc neovládají mapu a pozadí hry se nekreslí
   addEventListener('keydown', e => { if (zv && (e.code === 'KeyM' || e.code === 'Escape')) e.stopImmediatePropagation(); }, true);
