@@ -596,6 +596,9 @@ function crumple() {
   for (let i = 1; i < cesta.length; i++) { const [a, b] = cesta[i - 1], [d, e] = cesta[i]; q.bezierCurveTo(a, b + 55, d, e - 55, d, e); } q.stroke(); q.setLineDash([]);
   cesta.forEach(([a, b], i) => { q.fillStyle = '#fff3cf'; q.beginPath(); q.arc(a, b, 27, 0, 7); q.fill(); q.lineWidth = 3; q.strokeStyle = '#8a6414'; q.stroke(); q.font = '28px serif'; q.fillStyle = '#6e1a2c'; q.fillText(['🗼','🏠','🌳','🏰','⛲','❤️'][i], a, b + 10);
     q.font = 'italic 600 15px "Cormorant Garamond", serif'; q.fillText(['Hvězdná věž','Chaloupka','Strom přání','Hrad srdcí','Studánka','Cíl: moje srdce'][i], a, b + 45); });
+  for (const [x1, y1, x2, y2] of [[0, 213, 480, 220], [0, 430, 480, 422], [160, 0, 168, 640], [322, 0, 314, 640]])
+    for (const [o, col, w] of [[0, '#5a381255', 2.5], [3, '#fff8dd99', 2], [-6, '#8a5a1e18', 10]]) { q.strokeStyle = col; q.lineWidth = w; q.beginPath(); q.moveTo(x1 + o, y1 + o); q.lineTo(x2 + o, y2 + o); q.stroke(); }
+  q.fillStyle = '#8a1f36'; q.beginPath(); for (let i = 0; i < 24; i++) { const r = i % 2 ? 31 : 36; q.lineTo(385 + Math.cos(i * .262) * r, 578 + Math.sin(i * .262) * r); } q.fill(); q.fillStyle = '#ffd9a8'; q.font = '26px serif'; q.fillText('J♥J', 385, 587);
   q.save(); q.translate(95, 550); q.strokeStyle = '#5a3812'; q.lineWidth = 1.5; q.beginPath(); q.arc(0, 0, 28, 0, 7); q.stroke();
   for (let i = 0; i < 8; i++) { q.fillStyle = i % 2 ? '#a9813f' : '#6e1a2c'; q.beginPath(); q.moveTo(0, i % 2 ? -22 : -36); q.lineTo(5, -5); q.lineTo(0, 0); q.lineTo(-5, -5); q.fill(); q.rotate(Math.PI / 4); } q.restore();
 
@@ -819,7 +822,7 @@ function map() {
     const ic = add(pin, 'canvas'); ic.width = ic.height = 200; const x = ic.getContext('2d'); x.scale(2, 2); medailon(x, TYPY[i], got);
     const tag = add(mapa, 'div', '', got ? 'tag got' : 'tag'); tag.style.left = i % 2 ? '5%' : '45%'; tag.style.top = top;
     add(tag, 'b', MISTA[i]); add(tag, 'div', name); add(tag, 'small', `${got ? '✓ objeveno · ' : ''}${(START.getHours() + i) % 24}:00`); const when = add(tag, 'div');
-    pin.onclick = () => !got ? intro(i) : i === 11 ? (close(), zaver({ zkouska:admin && !ulozeno(11) })) : play(i);
+    pin.onclick = () => !got ? intro(i) : i === 11 && (admin || done.length >= 12) ? (close(), zaver({ zkouska:admin && !ulozeno(11) })) : play(i);
     tag.onclick = () => pin.click(); tag.style.cursor = 'pointer';
     waiting.push({ i, b:pin, when });
     if (!got && next === undefined) next = pin;
@@ -1000,7 +1003,7 @@ function play(i) {
     if (won) return; won = true; hraje = null; done.push(i);
     if (!admin) try { localStorage.setItem('mise2', JSON.stringify(done)); } catch {}
     spark(160, 180, '#ffd58a', 60, 4);
-    setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); if (i === 11) { zaverTlacitko(); setTimeout(() => { if (pol.isConnected && ov.classList.contains('on')) { close(); zaver({ zkouska:admin && !ulozeno(11) }); } }, 7000); } }, 700);
+    setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); if (done.length >= 12) { zaverTlacitko(); setTimeout(() => { if (pol.isConnected && ov.classList.contains('on')) { close(); zaver({ zkouska:admin && !ulozeno(11) }); } }, 7000); } }, 700);
   });
   const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * W / r.width - dx, y:(e.clientY - r.top) * 360 / r.height }; };
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); g.down?.(pos(e)); };
@@ -1043,13 +1046,24 @@ add(document.head, 'style', `
 const close = () => { cancelAnimationFrame(raf); ov.classList.remove('on'); };
 const open = () => { map(); ov.classList.add('on'); };
 const btn = add(document.body, 'button', 'Mapa (M)'); btn.id = 'mapBtn'; btn.onclick = open;
+// mapa se zpřístupní až po „Začít naši misi“
+let zacali = false;
+try { zacali = !!localStorage.getItem('zacali') || done.length > 0; } catch {}
+btn.hidden = !zacali;
+add(document.head, 'style', `.uvod{list-style:none;text-align:left;max-width:420px;margin:14px auto;font-size:1.2rem}.uvod li{padding:9px 12px;margin:7px 0;border:1px solid #e8c47466;border-radius:12px;background:#ffffff0d;animation:rise .6s backwards}#mapBtn[hidden]{display:none}`);
 document.getElementById('start').addEventListener('click', () => {
-  ov.classList.add('on'); header('Jak naše mise funguje'); paper.className = 'paper noc';
-  add(paper, 'p', 'Od 12:00 do 23:00 se každou hodinu otevře jedna nová mise, celkem dvanáct.');
-  add(paper, 'p', 'Za každou splněnou misi dostaneš naši fotku a psaníčko. Na konci čeká překvapení.');
-  add(paper, 'p', 'Mapu otevřeš kdykoli klávesou M nebo tlačítkem vpravo dole.');
-  add(paper, 'button', 'Ukaž mapu').onclick = map;
+  if (zacali) return open();
+  ov.classList.add('on'); header('Vítej v našem příběhu'); paper.className = 'paper noc';
+  add(paper, 'p', 'Josífku, tohle dobrodružství jsem připravila jen pro tebe. Čeká tě:');
+  const ul = add(paper, 'ul', '', 'uvod');
+  ['🗺️ Pohádková mapa, kterou budeš postupně odkrývat', '⭐ Úrovně a odměny za každý úspěch', '🎯 Dvanáct misí s úkoly, každou hodinu od 12:00 jedna', '📸 Naše společné vzpomínky', '🤫 Překvapení a tajné kapitoly', '🎁 A na úplném konci něco výjimečného']
+    .forEach((t, n) => add(ul, 'li', t).style.animationDelay = .3 + n * .35 + 's');
+  add(paper, 'button', 'Začít naši misi').onclick = () => {
+    zacali = true; btn.hidden = false;
+    if (!admin) try { localStorage.setItem('zacali', 1); } catch {}
+    map();
+  };
 });
-addEventListener('keydown', e => { if (e.code === 'KeyM') ov.classList.contains('on') ? close() : open(); if (e.code === 'Escape') close(); });
+addEventListener('keydown', e => { if (e.code === 'KeyM' && zacali) ov.classList.contains('on') ? close() : open(); if (e.code === 'Escape') close(); });
 setInterval(update, 1000);
 })();

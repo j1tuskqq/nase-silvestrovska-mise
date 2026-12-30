@@ -15,14 +15,14 @@ const ZAVER_OSA = [
       'Protože jsi právě takový, jaký jsi.',
       'Protože kdybych mohla vrátit čas, napsala bych ti znovu.'
     ] },
-  { datum: '', nazev: 'Naše první setkání', popisek: 'Styděla jsem se a na konci ti podala ruku.',
+  { datum: '27. 8. 2026', nazev: 'Naše první setkání', popisek: 'Styděla jsem se a na konci ti podala ruku.',
     fotka: 'fotky/osa2.jpg',
     duvody: [
       'Protože ses mě snažil zapojit mezi ostatní.',
       'Protože si všímáš, jak mi zrovna je.',
       'Protože s tebou můžu být sama sebou.'
     ] },
-  { datum: '', nazev: 'Růže a první objetí', popisek: 'Čekal jsi na mě před školou.',
+  { datum: '7. 9. 2026', nazev: 'První kytička a objetí', popisek: 'Čekal jsi na mě před školou.',
     fotka: 'fotky/osa3.jpg',
     duvody: [
       'Protože miluju tvoje kytičky.',
@@ -36,29 +36,36 @@ const ZAVER_OSA = [
       'Protože mě hladíš.',
       'Protože to bylo nejkrásnější – byl jsi to ty.'
     ] },
-  { datum: '30. 9. 2026', nazev: 'Oficiálně spolu', popisek: 'Zeptal ses, jestli chci být tvoje holka.',
+  { datum: '24. 10. 2026', nazev: 'Náš Halloween', popisek: 'Náš první společný Halloween.',
     fotka: 'fotky/osa5.jpg',
     duvody: [
       'Protože mi říkáš hezké věci.',
       'Protože mi dáváš tolik důvodů být šťastná.',
       'Protože můžu být právě tvoje holka.'
     ] },
-  { datum: '30. 11. 2026', nazev: 'Naše dva měsíce', popisek: 'Hra, která pro mě znamenala opravdu hodně.',
+  { datum: '1. 11. 2026', nazev: 'Naše první kino', popisek: 'Tma, plátno a ty vedle mě.',
     fotka: 'fotky/osa6.jpg',
     duvody: [
       'Protože mi chceš dělat radost.',
       'Protože miluju naše sleepcally, kino, sushi a procházky.',
       'Protože s tebou se můžu smát i úplným blbostem.'
     ] },
-  { datum: '24. 12. 2026', nazev: 'Naše Vánoce', popisek: 'Tajně jsem tě pozorovala při rozbalování.',
+  { datum: '16. 11. 2026', nazev: 'Naše dva měsíce', popisek: 'Hra, která pro mě znamenala opravdu hodně.',
     fotka: 'fotky/osa7.jpg',
+    duvody: [
+      'Protože mi dáváš pocit, že na mně záleží.',
+      'Protože s tebou rychle utíká i dlouhý den.',
+      'Protože se s tebou těším na další měsíce.'
+    ] },
+  { datum: '25.–28. 12. 2026', nazev: 'Naše Vánoce', popisek: 'Tajně jsem tě pozorovala při rozbalování.',
+    fotka: 'fotky/osa8.jpg',
     duvody: [
       'Protože se o mě staráš.',
       'Protože mi pomáháš s botami a navlékáš mi bundu nebo mikinu.',
       'Protože mi nosíš dobrůtky.'
     ] },
   { datum: '31. 12. 2026', nazev: 'Náš první Silvestr', popisek: 'A tohle je teprve začátek.',
-    fotka: 'fotky/osa8.jpg',
+    fotka: 'fotky/osa9.jpg',
     duvody: [
       'Protože ti to vždycky hrozně sluší, fešáku.',
       'Protože se těším na všechno, co nás ještě čeká.',
@@ -66,6 +73,7 @@ const ZAVER_OSA = [
     ] }
 ];
 
-const ZAVER_NAPIS = 'Možná jsme jen dvě malá světýlka v nekonečném vesmíru, ale já jsem moc ráda, že právě ta naše se potkala. Věřím, že jsme si byli souzeni. ❤️';
+const ZAVER_NAPIS = 'Já a ty proti celému vesmíru.';
+const ZAVER_PODNAPIS = 'I když zrovna nejsme u sebe, pořád tě nosím v srdíčku. ❤️';
 
 // Dopis v truhle se bere z proměnné DOPIS v souboru script.js (upravuj ho tam).

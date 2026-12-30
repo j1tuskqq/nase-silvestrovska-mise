@@ -17,7 +17,7 @@
   const klid = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let stav, zkouska = false, zv = null, scena, obsah, raf, casovace = [], pozorovatele = [];
-  let W, H, dpr, faze = 'klid', cas = 0, minule = 0, rozvrh = [], letic = null;
+  let W, H, dpr, faze = 'klid', cas = 0, minule = 0, rozvrh = [], letic = null, vznikle = [], padaji = [], slab = 1;
   let nebe, n, ohen, o, zem, z, hvezdy, pozadiNebe, jiskry = [], rakety = [], lupinky = [], padajici = null, zar = 0;
   const par = new Image(); par.src = 'my.png';
 
@@ -39,9 +39,17 @@
     faze = 'klid'; stranka();
     const radky = [E(obsah, 'div', 'z-ozdoba', '✦ ♥ ✦'), E(obsah, 'h2', '', 'Poslední kapitola'),
       E(obsah, 'p', '', 'Všechny dveře se otevřely. Zbývá ten nejkrásnější příběh ze všech – ten náš.')];
-    const b = E(obsah, 'button', 'z-btn', 'Otevřít náš příběh'); radky.push(b);
+    const b = E(obsah, 'button', 'z-zmacek'); b.setAttribute('aria-label', 'Zmuchlaný dopis'); radky.push(b);
+    const rada = E(obsah, 'p', '', 'Poslední zmuchlaný dopis. Klepni na něj a rozbal ho.'); radky.push(rada);
     radky.forEach((e, i) => e.style.animationDelay = 1.2 + i * .7 + 's');
-    b.onclick = () => { stav.zacato = true; uloz(); plynule(osa); };
+    let krok = 0;
+    b.onclick = () => {
+      if (krok >= 3) return;
+      b.dataset.k = ++krok; const r = b.getBoundingClientRect(); trpyt(r.left + r.width / 2, r.top + r.height / 2, 30);
+      if (krok < 3) return;
+      b.textContent = 'Náš příběh začal 25. 8. 2026…'; rada.textContent = '';
+      stav.zacato = true; uloz(); za(2200, () => plynule(osa));
+    };
   }
   function plynule(dalsi) { uklid(); scena.classList.add('z-pryc'); za(800, dalsi); }
 
@@ -110,6 +118,7 @@
       if (stav.otocene.includes(klic(u))) k.classList.add('z-hotovo');
       k.onclick = () => {
         k.classList.toggle('z-ot'); popis();
+        bod.scrollIntoView({ behavior:'smooth', inline:'center', block:'nearest' });
         const r = k.getBoundingClientRect(); trpyt(r.left + r.width / 2, r.top + r.height / 2, 24);
         if (stav.otocene.includes(klic(u))) return;
         stav.otocene.push(klic(u)); uloz(); k.classList.add('z-hotovo'); obnov();
@@ -228,7 +237,7 @@
   }
 
   // ------------------------------------------------ ohňostroj
-  const BARVY = ['#ffd36b', '#fff0bd', '#ffb52e', '#ff9d6e', '#ff86b0', '#ffffff'];
+  const BARVY = ['#ffd36b', '#fff0bd', '#ffb52e', '#ffc25c', '#ffdf9a', '#ffffff'];
   const ZARE = BARVY.map(b => {
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
     const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -291,7 +300,7 @@
     return s;
   }
   function show() {
-    stranka(); faze = 'show'; cas = 0; zar = 0; rozvrh = scenar(); lupinky = [];
+    stranka(); vznikle = []; slab = 1; faze = 'show'; cas = 0; zar = 0; rozvrh = scenar(); lupinky = [];
     zv.classList.remove('z-final'); zv.classList.add('z-show');
   }
 
@@ -318,6 +327,7 @@
       }
       if (p.zablesk) { o.globalAlpha = (1 - k) * .8; o.drawImage(ZARE[p.b], p.x - p.r * 2, p.y - p.r * 2, p.r * 4, p.r * 4); o.globalAlpha = 1; return true; }
       const brzda = Math.exp(-p.odpor * dt);
+      if (faze === 'show' && cas > 29 && k > .6 && vznikle.length < 170 && Math.random() < .006) vznikle.push({ x:p.x, y:p.y, t:0, r:rnd(.8, 1.8) });
       p.px = p.x; p.py = p.y; (p.h ||= []).push(p.x, p.y); if (p.h.length > (p.sype ? 26 : 16)) p.h.splice(0, 2); p.vx *= brzda; p.vy = p.vy * brzda + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
       let a = k < .6 ? 1 : (1 - k) / .4;
       if (p.blik && k > .55 && Math.random() < .35) a *= .15;
@@ -378,16 +388,19 @@
       const a = .35 + .65 * Math.abs(Math.sin(t / 1000 * s.v + s.f));
       if (s.r > 1.6) hvezda(n, s.x, s.y, s.r, a); else { n.globalAlpha = a; n.fillStyle = '#fff4d8'; n.fillRect(s.x, s.y, s.r, s.r); n.globalAlpha = 1; }
     }
-    if (faze !== 'final') for (const body of SOUHVEZDI) {
+    for (const s of vznikle) { s.t += 1 / 60; hvezda(n, s.x, s.y, s.r, Math.min(1, s.t / 2.5) * (.6 + .4 * Math.sin(t / 700 + s.x))); }
+    n.save(); slab = faze === 'final' ? Math.max(0, slab - .006) : 1;
+    for (const body of slab ? SOUHVEZDI : []) {
+      n.globalAlpha = slab;
       n.strokeStyle = '#9db8ff33'; n.lineWidth = 1; n.beginPath(); body.forEach(([a, b]) => n.lineTo(a * W, b * H)); n.stroke();
-      body.forEach(([a, b], i) => hvezda(n, a * W, b * H, 1.5, .5 + .35 * Math.sin(t / 900 + i)));
+      body.forEach(([a, b], i) => hvezda(n, a * W, b * H, 1.5, slab * (.5 + .35 * Math.sin(t / 900 + i))));
     }
-    if (!padajici && !klid && Math.random() < .003) padajici = { x:rnd(W * .2, W), y:rnd(0, H * .3), t:0 };
-    if (padajici) {
-      const p = padajici; p.t += 1 / 60; const x = p.x - p.t * 420, y = p.y + p.t * 180;
+    n.restore();
+    if (!klid && padaji.length < 7 && Math.random() < .03) padaji.push({ x:rnd(W * .2, W * 1.3), y:rnd(0, H * .55), t:0 });
+    padaji = padaji.filter(p => p.t < 1);
+    for (const p of padaji) { p.t += 1 / 60; const x = p.x - p.t * 420, y = p.y + p.t * 180;
       const g = n.createLinearGradient(x, y, x + 110, y - 47); g.addColorStop(0, `rgba(255,245,210,${1 - p.t})`); g.addColorStop(1, '#0000');
       n.strokeStyle = g; n.lineWidth = 1.6; n.beginPath(); n.moveTo(x, y); n.lineTo(x + 110, y - 47); n.stroke();
-      if (p.t >= 1) padajici = null;
     }
   }
   function kresliZem(t) {   // jezero s odrazem a my dva
@@ -437,7 +450,7 @@
     let i = 0;
     for (const [tvar, ox, oy, s] of casti) {
       const zacatek = i, P = tvar.body.map(([a, b]) => [ox + a * s, oy + b * s]);
-      const stupen = k => Math.max(0, Math.min(1, (cas - 1 - (zacatek + k) * .3) / .8));
+      const stupen = k => Math.max(0, Math.min(1, (cas - 3 - (zacatek + k) * .3) / .8));
       for (const [a, b] of tvar.cary) {
         const k = stupen(Math.max(a, b)); if (!k) continue;
         const [ax, ay] = P[a], [bx, by] = P[b];
@@ -454,14 +467,14 @@
     stranka(); faze = 'final'; cas = 0; stav.konec = true; stav.dopis = true; uloz();
     zv.classList.remove('z-show'); zv.classList.add('z-final');
     E(obsah, 'div', 'z-misto').setAttribute('aria-label', 'Souhvězdí J plus J');
-    const napis = E(obsah, 'div', 'z-napis'), slova = ZAVER_NAPIS.split(' ');
-    slova.forEach((s, i) => { E(napis, 'span', '', s).style.animationDelay = 7 + i * .22 + 's'; napis.append(' '); });
-    const po = 8 + slova.length * .22;
-    const tl = E(obsah, 'div', 'z-tlacitka'); tl.style.animationDelay = po + 's';
-    E(tl, 'button', 'z-btn', 'Ohňostroj znovu').onclick = show;
-    E(tl, 'button', 'z-btn z-tichy', 'Přečíst dopis').onclick = () => { if (!zv.querySelector('.z-vrstva')) dopis(); };
-    E(tl, 'button', 'z-btn z-tichy', 'Naše časová osa').onclick = () => plynule(osa);
-    E(tl, 'button', 'z-btn z-tichy', 'Zpět do hry').onclick = zavri;
+    const napis = E(obsah, 'div', 'z-napis');
+    E(napis, 'strong', '', ZAVER_NAPIS); E(napis, 'small', '', ZAVER_PODNAPIS);
+    const tl = E(obsah, 'div', 'z-tlacitka z-znovu');
+    E(tl, 'button', 'z-btn z-tichy', 'Zahrát si náš příběh znovu').onclick = () => {
+      if (!confirm('Opravdu začít znovu? Smaže se celý postup.')) return;
+      if (!zkouska) try { ['mise2', KLIC, 'rozbaleno', 'zacali', 'prani'].forEach(k => localStorage.removeItem(k)); } catch {}
+      location.reload();
+    };
   }
 
   // ------------------------------------------------ hlavní smyčka
@@ -478,7 +491,7 @@
     kresliNebe(t);
     if (faze !== 'klid') kresliZem(t);
     if (faze === 'final') kresliJJ(t);
-    if (faze === 'show' && cas > 38 && !rozvrh.length && !rakety.length && !jiskry.length) final();
+    if (faze === 'show' && cas > 37 && !rozvrh.length && !rakety.length) final();   // jiskry dál doznívají
   }
 
   // ------------------------------------------------ otevření a zavření
@@ -490,7 +503,7 @@
     nebe = E(zv, 'canvas'); ohen = E(zv, 'canvas'); zem = E(zv, 'canvas', 'z-zem');
     n = nebe.getContext('2d'); o = ohen.getContext('2d'); z = zem.getContext('2d');
     scena = E(zv, 'div', 'z-scena');
-    jiskry = []; rakety = []; lupinky = []; padajici = null; zar = 0; cas = 0; minule = 0;
+    jiskry = []; rakety = []; lupinky = []; padaji = []; vznikle = []; slab = 1; zar = 0; cas = 0; minule = 0;
     rozmer(); addEventListener('resize', rozmer);
     raf = requestAnimationFrame(smycka);
     if (stav.konec) final();
@@ -506,7 +519,7 @@
   // tlačítko na úvodní stránce pro návrat do kapitoly
   function tlacitko() {
     let ukazat = nacti().zacato;
-    try { ukazat ||= (JSON.parse(localStorage.getItem('mise2')) || []).includes(11); } catch {}
+    try { ukazat ||= (JSON.parse(localStorage.getItem('mise2')) || []).length >= 12; } catch {}
     const stary = document.getElementById('zBtn');
     if (!ukazat) return stary?.remove();
     if (stary) return;

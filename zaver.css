@@ -119,3 +119,18 @@
 }
 #zBtn{position:fixed;left:12px;bottom:12px;z-index:20;padding:10px 16px;border-radius:30px;font-size:.9rem}
 body:has(.ov.on) #zBtn,body:has(#zv) #zBtn,body:has(#zv) main,body:has(#zv) #mapBtn{visibility:hidden}
+
+/* hvězdička u objevené fotky */
+#zv .z-kartaf{position:relative}#zv .z-kartaf.z-hotovo:after{content:'★';position:absolute;top:-12px;right:-6px;font-size:2rem;color:#ffd45e;text-shadow:0 0 12px #ffb52e;pointer-events:none}
+/* zmuchlaný dopis */
+#zv .z-zmacek{width:min(240px,62vw);aspect-ratio:3/4;border:0;cursor:pointer;color:#5a1426;font:400 1.8rem 'Great Vibes',cursive;padding:20px;
+ background:conic-gradient(from 20deg at 35% 30%,#f7e6b8,#b8915180,#f1d99f,#a57c42a0,#f7e6b8),conic-gradient(from 200deg at 68% 72%,#e9cd90,#8a622c70,#f4dfa8,#a9813f70,#e9cd90),#e4c588;
+ clip-path:polygon(22% 16%,48% 24%,76% 12%,82% 38%,70% 52%,86% 78%,58% 74%,40% 88%,26% 68%,12% 56%,28% 40%);transition:clip-path .9s,transform .9s;transform:rotate(-14deg) scale(.75)}
+#zv .z-zmacek[data-k="1"]{clip-path:polygon(12% 9%,46% 14%,85% 7%,90% 36%,82% 54%,93% 87%,60% 83%,30% 94%,16% 72%,6% 55%,17% 32%);transform:rotate(9deg) scale(.86)}
+#zv .z-zmacek[data-k="2"]{clip-path:polygon(5% 4%,48% 6%,94% 3%,96% 34%,92% 56%,97% 95%,56% 92%,12% 97%,8% 70%,3% 52%,7% 28%);transform:rotate(-4deg) scale(.95)}
+#zv .z-zmacek[data-k="3"]{clip-path:polygon(0 0,50% 1%,100% 0,99% 33%,100% 56%,100% 100%,50% 99%,0 100%,1% 70%,0 52%,1% 28%);transform:none}
+/* poslední obrazovka */
+#zv .z-napis strong,#zv .z-napis small{display:block;animation:z-slovo 2.5s ease both;animation-delay:9s}
+#zv .z-napis strong{font:400 clamp(2rem,8vw,3.4rem)/1.2 'Great Vibes',cursive;color:#ffe2a8}
+#zv .z-napis small{font-size:1.05rem;margin-top:12px;animation-delay:11s}
+#zv .z-znovu{margin-top:28px;animation:z-slovo 2s ease 17s both}
