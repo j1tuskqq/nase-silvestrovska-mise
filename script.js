@@ -393,7 +393,7 @@ function prskavka(win) {
 }
 function sklenice(win) {
   let x = 160, n = 0; const s = { x:160, y:0 };
-  return { draw() { s.y += (3.6 + n * .15) * KROK; if (near(s, x, 310, 30)) { n++; spark(x, 300); s.y = 400; if (n === 18) win(); }
+  return { draw() { s.y += (5.8 + n * .2) * KROK; if (near(s, x, 310, 30)) { n++; spark(x, 300); s.y = 400; if (n === 18) win(); }
       if (s.y > 370) { s.y = 40; s.x = rnd(30,290); } shape('star', s.x, s.y, 14, '#ffe27a');
       c.strokeStyle = '#bfe3ff'; c.lineWidth = 3; c.strokeRect(x - 28, 290, 56, 60); c.fillStyle = '#ffe27a66'; c.fillRect(x - 26, 348 - n * 3, 52, n * 4.5); text(`Chyť hvězdy: ${n}/18`); },
     down(p) { x = p.x; }, move(p) { x = p.x; } };
