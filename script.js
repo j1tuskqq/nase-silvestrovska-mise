@@ -49,17 +49,17 @@ document.getElementById('start').onclick = () => {
 // ---------- TADY SI MŮŽEŠ ZMĚNIT HESLO A PSANÍČKA ----------
 const HESLO = '1609';
 const PSANICKA_MISI = [
-  "Tenhle rok chci zakončit právě s tebou.",
+  "Jako v pexesu: ze všech lidí jsem našla právě tebe. Ty a já jsme ta správná dvojice.",
+  "Posílám k nebi lampion štěstí. To moje největší jsi ale ty.",
   "Zapaluješ ve mně světlo, i když je venku tma.",
-  "Moje srdce si chytil už dávno.",
-  "Ať nám osud nalije hodně společných dní.",
-  "Jedno slovo, které mi připomíná tebe.",
-  "Moje největší štěstí jsi ty.",
-  "S tebou mám ohňostroj i v obyčejný den.",
+  "Olovo prozradilo srdce. Moje si chytil už dávno.",
+  "Kdybych mohla chytat hvězdy, všechny ti je nasbírám. A přání bych měla jen jedno: další dny s tebou.",
+  "Klíč od mého srdce máš jenom ty. A vracet ho nemusíš.",
   "Na nás! Ať nám to spolu pořád bublá.",
-  "Pamatuju si s tebou i maličkosti.",
-  "Tvoje přání chci plnit s tebou.",
+  "Jako ta melodie mi zníš v hlavě pořád dokola. A vůbec mi to nevadí.",
   "I hvězdy vědí, že k sobě patříme.",
+  "S tebou mám ohňostroj i v obyčejný den.",
+  "Ať už sis přál cokoli, chci ti to pomáhat plnit.",
   "Poslední pusa roku i první toho dalšího je tvoje."
 ];
 
