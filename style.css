@@ -56,3 +56,5 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .slaby #zv .z-svitek{filter:none}
 .slaby #zv .z-napis span,.slaby #zv .z-napis strong,.slaby #zv .z-napis small,.slaby #zv .z-znovu{animation-name:z-lehky}
 @keyframes z-lehky{from{opacity:0}}
+/* telefon: obrazovky s hrami bez stínů a záře, které zasekávají */
+.slaby .paper.noc,.slaby .paper.noc *{box-shadow:none!important;filter:none!important;text-shadow:none!important}

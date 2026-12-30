@@ -288,7 +288,20 @@ const text = (s, x = 160, y = 28) => {
   c.beginPath(); c.roundRect(x - w / 2, y - 14, w, 26, 13); c.fill(); c.stroke(); c.fillStyle = '#ffe9b0'; c.fillText(s, x, y); c.restore();
 };
 const heartPt = (t, s) => [16 * Math.sin(t) ** 3 * s, -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * s];
+const obtisky = new Map();
 function shape(type, x, y, s, col) {
+  if (!SLABY) return kresliTvar(type, x, y, s, col);
+  const v = Math.max(1, Math.round(s)), klic = type + v + col, r = v * 2;
+  let o = obtisky.get(klic);
+  if (!o) {
+    if (obtisky.size > 250) obtisky.clear();
+    o = document.createElement('canvas'); o.width = o.height = r * 4;
+    const puvodni = c; c = o.getContext('2d'); c.scale(2, 2); kresliTvar(type, r, r, v, col); c = puvodni;
+    obtisky.set(klic, o);
+  }
+  c.drawImage(o, x - r, y - r, r * 2, r * 2);
+}
+function kresliTvar(type, x, y, s, col) {
   c.save(); c.translate(x, y); c.fillStyle = c.strokeStyle = col; c.lineWidth = s / 6; c.shadowColor = col; c.shadowBlur = 12; c.beginPath();
   if (type === 'heart') for (let t = 0; t < 6.3; t += .1) c.lineTo(...heartPt(t, s / 17));
   if (type === 'star') for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .45 : s, a = i * Math.PI / 5; c.lineTo(Math.sin(a) * r, -Math.cos(a) * r); }
@@ -467,7 +480,7 @@ function pulnoc(win) {
 }
 function finale(win) {
   let k = 0, held, done;
-  return { draw(t) { if (!done) k = held ? Math.min(12, k + 12 / 90 * KROK) : Math.max(0, k - .03 * KROK);
+  return { draw(t) { if (!done) k = held ? Math.min(12, k + 12 / 180 * KROK) : Math.max(0, k - .03 * KROK);
       for (let i = 0; i < 12; i++) { const [x, y] = heartPt(i / 12 * 6.283, 8.5); const on = i < k; shape('star', 160 + x, 185 + y, on ? 13 : 7, on ? '#ffd58a' : '#6d7fb5'); }
       shape('heart', 160, 180, 30 + k * 4 + Math.sin(t / 150) * (held ? 5 : 2), '#ff5d8f');
       if (held && Math.random() < k / 100) spark(rnd(30,290), rnd(40,320), `hsl(${rnd(0,360)},100%,70%)`, 50, 4);
@@ -991,7 +1004,8 @@ function play(i) {
   if (got) return reveal();
   // telefon na šířku = široká hrací plocha
   const W = innerWidth > innerHeight && innerHeight < 600 ? 640 : 320, dx = (W - 320) / 2;
-  cv.width = W * 2; cv.height = 720; const ctx = cv.getContext('2d'); c = ctx;
+  const MER = SLABY ? 1.25 : 2;   // telefon kreslí v menším rozlišení
+  cv.width = W * MER; cv.height = 360 * MER; const ctx = cv.getContext('2d'); c = ctx;
   const zadni = document.createElement('canvas'); zadni.width = 640; zadni.height = 720;
   const zctx = zadni.getContext('2d'); zctx.scale(2, 2);
   hraje = i;
@@ -1011,8 +1025,8 @@ function play(i) {
   let posledni = 0;
   const loop = t => {
     KROK = posledni ? Math.min(4, (t - posledni) / 16.67) : 1; posledni = t;
-    if (!SLABY || t - pozadiHry > 66) { pozadiHry = t; c = zctx; scene(t); c = ctx; }   // na telefonu se kulisa překresluje 15× za sekundu
-    ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.drawImage(zadni, dx, 0, 320, 360);
+    if (!SLABY || pozadiHry < 0) { pozadiHry = t; c = zctx; scene(t); c = ctx; }   // na telefonu se kulisa nakreslí jen jednou
+    ctx.setTransform(MER, 0, 0, MER, 0, 0); ctx.drawImage(zadni, dx, 0, 320, 360);
     if (dx) {   // po stranách pokračuje nebe a zrcadlí se jen město s vodou, ať nejsou dva měsíce
       ctx.drawImage(zadni, 0, 0, 4, 300, 0, 0, dx + 1, 150); ctx.drawImage(zadni, 636, 0, 4, 300, dx + 319, 0, dx + 1, 150);
       for (const kraj of [dx, dx + 640]) { ctx.save(); ctx.translate(kraj, 0); ctx.scale(-1, 1); ctx.drawImage(zadni, 0, 300, 640, 420, 0, 150, 320, 210); ctx.restore(); }
