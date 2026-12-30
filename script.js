@@ -376,7 +376,6 @@ try { done = JSON.parse(localStorage.getItem('mise2')) || []; } catch {}
 const ov = add(document.body, 'div', '', 'ov'), paper = add(ov, 'div', '', 'paper');
 const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; paper.className = 'paper'; add(paper, 'h2', t); };
 let unfolded = false, sky = [];
-try { unfolded = !!localStorage.getItem('rozbaleno2'); } catch {}
 function crumple() {
   header('Někdo ti poslal mapu…'); paper.className = 'paper bare';
   const ball = add(paper, 'canvas', '', 'ball'), hint = add(paper, 'p', 'Klepni na zmačkaný papír');
@@ -449,7 +448,7 @@ function crumple() {
       hint.textContent = ['', 'Ještě jednou…', 'Pomaličku, ať se neroztrhne…', 'Už skoro!', 'Tvoje mapa!'][step];
       if (step === 4) {
         burst(innerWidth / 2, innerHeight / 3);
-        unfolded = true; if (!admin) try { localStorage.setItem('rozbaleno2', 1); } catch {}
+        unfolded = true;
         setTimeout(() => { if (ball.isConnected) map(); }, 1800);
       }
     };
