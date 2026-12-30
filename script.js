@@ -951,21 +951,34 @@ function play(i) {
     const type = () => { letter.textContent = s.slice(0, ++n); if (n < s.length) setTimeout(type, 55); }; setTimeout(type, 1800);
   };
   if (got) return reveal();
-  cv.width = 640; cv.height = 720; const ctx = cv.getContext('2d'); ctx.scale(2, 2); c = ctx;
+  // telefon na šířku = široká hrací plocha
+  const W = innerWidth > innerHeight && innerHeight < 600 ? 640 : 320, dx = (W - 320) / 2;
+  cv.width = W * 2; cv.height = 720; const ctx = cv.getContext('2d'); c = ctx;
+  const zadni = document.createElement('canvas'); zadni.width = 640; zadni.height = 720;
+  const zctx = zadni.getContext('2d'); zctx.scale(2, 2);
+  hraje = i;
   let won = false;
   const g = make(() => {
-    if (won) return; won = true; done.push(i);
+    if (won) return; won = true; hraje = null; done.push(i);
     if (!admin) try { localStorage.setItem('mise2', JSON.stringify(done)); } catch {}
     spark(160, 180, '#ffd58a', 60, 4);
     setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); if (i === 11) setTimeout(() => { if (pol.isConnected && ov.classList.contains('on')) envelope(); }, 7000); }, 700);
   });
-  const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * 320 / r.width, y:(e.clientY - r.top) * 360 / r.height }; };
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * W / r.width - dx, y:(e.clientY - r.top) * 360 / r.height }; };
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); g.down?.(pos(e)); };
   cv.onpointermove = e => g.move?.(pos(e));
   cv.onpointerup = cv.onpointercancel = () => g.up?.();
   cv.oncontextmenu = e => e.preventDefault();
   const loop = t => {
-    scene(t);
+    c = zctx; scene(t); c = ctx;
+    ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.drawImage(zadni, dx, 0, 320, 360);
+    if (dx) {   // po stranách pokračuje nebe a zrcadlí se jen město s vodou, ať nejsou dva měsíce
+      ctx.drawImage(zadni, 0, 0, 4, 300, 0, 0, dx + 1, 150); ctx.drawImage(zadni, 636, 0, 4, 300, dx + 319, 0, dx + 1, 150);
+      for (const kraj of [dx, dx + 640]) { ctx.save(); ctx.translate(kraj, 0); ctx.scale(-1, 1); ctx.drawImage(zadni, 0, 300, 640, 420, 0, 150, 320, 210); ctx.restore(); }
+      for (let n = 0; n < 60; n++) { ctx.globalAlpha = .4 + .4 * Math.sin(t / 700 + n); ctx.fillStyle = '#fff'; ctx.fillRect((n % 2 ? dx + 320 : 0) + (n * 37) % dx, (n * 29) % 145, 1, 1); }
+      ctx.globalAlpha = 1;
+    }
+    ctx.translate(dx, 0);
     g.draw(t);
     parts = parts.filter(p => (p.a -= .02) > 0);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
@@ -975,6 +988,20 @@ function play(i) {
   };
   raf = requestAnimationFrame(loop);
 }
+let hraje = null;
+// po otočení telefonu se rozehraná mise spustí znovu ve správném tvaru
+matchMedia('(orientation: landscape)').addEventListener('change', () => setTimeout(() => {
+  if (ov.classList.contains('on') && hraje !== null && paper.querySelector('canvas.game')) { cancelAnimationFrame(raf); play(hraje); }
+}, 250));
+add(document.head, 'style', `
+@media(orientation:portrait) and (max-width:700px){.paper .play:has(canvas.game):before{content:'📱 ↻  Otoč telefon na šířku';display:block;padding:6px 14px;border:1px solid #d9b45a;border-radius:20px;color:#ffe9b0;font-size:1rem}}
+@media(orientation:landscape) and (max-height:600px){
+  .ov .paper.noc{width:96vw;max-width:none;height:auto;max-height:none;flex:none;padding:8px 10px;margin:6px auto}
+  .ov .paper.noc h2{font-size:1.5rem;margin:0}.ov .paper.noc h2+*{margin-top:0}
+  .paper .play{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .paper .play canvas.game{width:min(92vw,150vh)!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:16/9;flex:none;align-self:center}
+  .paper .play .pol{width:200px;flex:none}
+}`);
 const close = () => { cancelAnimationFrame(raf); ov.classList.remove('on'); };
 const open = () => { map(); ov.classList.add('on'); };
 const btn = add(document.body, 'button', 'Mapa (M)'); btn.id = 'mapBtn'; btn.onclick = open;
