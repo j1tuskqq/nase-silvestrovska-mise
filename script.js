@@ -479,6 +479,7 @@ const MISE = [['Pexeso pod hvězdami', pexeso], ['Lampiony štěstí', lampiony]
 
 // ----- mapa a odemykání -----
 let done = [], admin = false, raf = 0, waiting = [];
+const ulozeno = i => { try { return JSON.parse(localStorage.getItem('mise2')).includes(i); } catch { return false; } };
 try { done = JSON.parse(localStorage.getItem('mise2')) || []; } catch {}
 const ov = add(document.body, 'div', '', 'ov'), paper = add(ov, 'div', '', 'paper');
 const pozadi = window.draw;
@@ -818,7 +819,7 @@ function map() {
     const ic = add(pin, 'canvas'); ic.width = ic.height = 200; const x = ic.getContext('2d'); x.scale(2, 2); medailon(x, TYPY[i], got);
     const tag = add(mapa, 'div', '', got ? 'tag got' : 'tag'); tag.style.left = i % 2 ? '5%' : '45%'; tag.style.top = top;
     add(tag, 'b', MISTA[i]); add(tag, 'div', name); add(tag, 'small', `${got ? '✓ objeveno · ' : ''}${(START.getHours() + i) % 24}:00`); const when = add(tag, 'div');
-    pin.onclick = () => !got ? intro(i) : i === 11 ? envelope() : play(i);
+    pin.onclick = () => !got ? intro(i) : i === 11 ? (close(), zaver({ zkouska:admin && !ulozeno(11) })) : play(i);
     tag.onclick = () => pin.click(); tag.style.cursor = 'pointer';
     waiting.push({ i, b:pin, when });
     if (!got && next === undefined) next = pin;
@@ -826,7 +827,44 @@ function map() {
   add(nav, 'button', 'Kde jsem?').onclick = () => next?.scrollIntoView({ behavior:'smooth', block:'center' });
   add(nav, 'button', 'Zavřít').onclick = close;
   add(nav, 'button', admin ? 'Vypnout admin' : 'Admin').onclick = () => { if (admin) location.reload(); else if (prompt('Heslo:') === HESLO) { admin = true; map(); } };
+  if (admin) add(nav, 'button', 'Co mít vyplněné').onclick = vyber;
   update();
+}
+
+// admin: vyber si, co má být vyplněné (uloží se v tomhle prohlížeči)
+function vyber() {
+  header('Co mít vyplněné'); paper.className = 'paper noc';
+  const radek = 'display:flex;gap:10px;align-items:center;text-align:left;padding:5px 8px;cursor:pointer';
+  const skupina = () => { const d = add(paper, 'div'); d.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:8px 0'; return d; };
+  const volba = (kam, typ, text, zapnuto) => {
+    const l = add(kam, 'label'); l.style.cssText = radek;
+    const v = add(l, 'input'); v.type = typ; v.checked = zapnuto; v.style.cssText = 'width:20px;height:20px;flex:none'; l.append(text);
+    return v;
+  };
+  add(paper, 'p', 'Splněné mise');
+  const mrizka = skupina(), mise = MISE.map(([jmeno], i) => volba(mrizka, 'checkbox', `${i + 1}. ${jmeno}`, done.includes(i)));
+  const vse = add(paper, 'div');
+  add(vse, 'button', 'Zaškrtnout vše').onclick = () => mise.forEach(v => v.checked = true);
+  add(vse, 'button', 'Odškrtnout vše').onclick = () => mise.forEach(v => v.checked = false);
+  add(paper, 'p', 'Závěrečná kapitola');
+  const faze = skupina();
+  const moznosti = ['Nechat, jak je', 'Od úplného začátku', 'Časová osa, nic neotočené', 'Všechny fotky otočené', 'Chytání dopisu', 'Ohňostroj', 'Souhvězdí J + J']
+    .map((text, i) => { const v = volba(faze, 'radio', text, !i); v.name = 'faze'; return v; });
+  const uloz = hotove => {
+    done = hotove; seen = [...done];
+    try { localStorage.setItem('mise2', JSON.stringify(done)); } catch {}
+  };
+  add(paper, 'button', 'Použít').onclick = () => {
+    uloz(mise.flatMap((v, i) => v.checked ? [i] : []));
+    const f = moznosti.findIndex(v => v.checked);
+    if (f) zaverNastav(f - 1); else zaverTlacitko();
+    if (f > 1) { close(); zaver(); } else map();
+  };
+  add(paper, 'button', 'Smazat všechen postup').onclick = () => {
+    if (!confirm('Opravdu smazat všechny splněné mise i postup v závěru?')) return;
+    uloz([]); zaverNastav(0); unfolded = false; map();
+  };
+  add(paper, 'button', 'Zpět na mapu').onclick = map;
 }
 
 function update() {
@@ -962,7 +1000,7 @@ function play(i) {
     if (won) return; won = true; hraje = null; done.push(i);
     if (!admin) try { localStorage.setItem('mise2', JSON.stringify(done)); } catch {}
     spark(160, 180, '#ffd58a', 60, 4);
-    setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); if (i === 11) setTimeout(() => { if (pol.isConnected && ov.classList.contains('on')) envelope(); }, 7000); }, 700);
+    setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); if (i === 11) { zaverTlacitko(); setTimeout(() => { if (pol.isConnected && ov.classList.contains('on')) { close(); zaver({ zkouska:admin && !ulozeno(11) }); } }, 7000); } }, 700);
   });
   const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * W / r.width - dx, y:(e.clientY - r.top) * 360 / r.height }; };
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); g.down?.(pos(e)); };
