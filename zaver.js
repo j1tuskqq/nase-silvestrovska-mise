@@ -17,7 +17,7 @@
   const klid = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let stav, zkouska = false, zv = null, scena, obsah, raf, casovace = [], pozorovatele = [];
-  let W, H, dpr, faze = 'klid', cas = 0, minule = 0, rozvrh = [], letic = null, vznikle = [], padaji = [], slab = 1;
+  let W, H, dpr, faze = 'klid', cas = 0, minule = 0, minuleSvitek = 0, rozvrh = [], letic = null, vznikle = [], padaji = [], slab = 1;
   let nebe, n, ohen, o, zem, z, hvezdy, pozadiNebe, jiskry = [], rakety = [], lupinky = [], padajici = null, zar = 0;
   const par = new Image(); par.src = 'my.png';
 
@@ -366,7 +366,7 @@
     [[.06,.55],[.1,.64],[.05,.73],[.13,.8],[.2,.74]]
   ];
   function rozmer() {
-    W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, W * H > 1500000 ? 1.5 : 2);
+    W = innerWidth; H = innerHeight; dpr = SLABY ? 1.25 : Math.min(devicePixelRatio || 1, W * H > 1500000 ? 1.5 : 2);
     for (const [c, x] of [[nebe, n], [ohen, o], [zem, z]]) { c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
     pozadiNebe = document.createElement('canvas'); pozadiNebe.width = W * dpr; pozadiNebe.height = H * dpr;
     const p = pozadiNebe.getContext('2d'); p.scale(dpr, dpr);
@@ -394,8 +394,8 @@
       const a = .35 + .65 * Math.abs(Math.sin(t / 1000 * s.v + s.f));
       if (s.r > 1.6) hvezda(n, s.x, s.y, s.r, a); else { n.globalAlpha = a; n.fillStyle = '#fff4d8'; n.fillRect(s.x, s.y, s.r, s.r); n.globalAlpha = 1; }
     }
-    for (const s of vznikle) { s.t += 1 / 60; hvezda(n, s.x, s.y, s.r, Math.min(1, s.t / 2.5) * (.6 + .4 * Math.sin(t / 700 + s.x))); }
-    n.save(); slab = faze === 'final' ? Math.max(0, slab - .006) : 1;
+    for (const s of vznikle) { s.t += SLABY ? 1 / 30 : 1 / 60; hvezda(n, s.x, s.y, s.r, Math.min(1, s.t / 2.5) * (.6 + .4 * Math.sin(t / 700 + s.x))); }
+    n.save(); slab = faze === 'final' ? Math.max(0, slab - (SLABY ? .012 : .006)) : 1;
     for (const body of slab ? SOUHVEZDI : []) {
       n.globalAlpha = slab;
       n.strokeStyle = '#9db8ff33'; n.lineWidth = 1; n.beginPath(); body.forEach(([a, b]) => n.lineTo(a * W, b * H)); n.stroke();
@@ -486,12 +486,13 @@
   // ------------------------------------------------ hlavní smyčka
   function smycka(t) {
     raf = requestAnimationFrame(smycka);
+    pohybSvitku(Math.min(.05, (t - (minuleSvitek || t)) / 1000)); minuleSvitek = t;   // letící dopis zůstává plynulý
+    if (SLABY && minule && t - minule < 30) return;
     const dt = Math.min(.05, (t - (minule || t)) / 1000); minule = t;
     cas += dt; zar *= Math.pow(.35, dt);
     if (faze === 'show') {
       while (rozvrh.length && rozvrh[0][0] <= cas) raketa(...rozvrh.shift().slice(1));
     }
-    pohybSvitku(dt);
     pohybJisker(dt);
     kresliLupinky(dt);
     kresliNebe(t);
@@ -509,7 +510,7 @@
     nebe = E(zv, 'canvas'); ohen = E(zv, 'canvas'); zem = E(zv, 'canvas', 'z-zem');
     n = nebe.getContext('2d'); o = ohen.getContext('2d'); z = zem.getContext('2d');
     scena = E(zv, 'div', 'z-scena');
-    jiskry = []; rakety = []; lupinky = []; padaji = []; vznikle = []; slab = 1; zar = 0; cas = 0; minule = 0;
+    jiskry = []; rakety = []; lupinky = []; padaji = []; vznikle = []; slab = 1; zar = 0; cas = 0; minule = 0; minuleSvitek = 0;
     rozmer(); addEventListener('resize', rozmer);
     raf = requestAnimationFrame(smycka);
     if (stav.konec) final();

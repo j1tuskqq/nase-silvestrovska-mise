@@ -1,4 +1,10 @@
 // ---------- JEZERO, MĚSTO, OHŇOSTROJ A MY DVA ----------
+// telefon (dotykový displej): úspornější kreslení, ať se hra neseká
+const SLABY = matchMedia('(pointer: coarse)').matches;
+if (SLABY) {   // rozmazané stíny na canvasu jsou na telefonu nejdražší
+  Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { get:() => 0, set(){} });
+  document.documentElement.classList.add('slaby');
+}
 const canvas = document.getElementById('sky');
 const ctx = canvas.getContext('2d');
 const fx = document.createElement('canvas'), f = fx.getContext('2d');      // ohňostroj
@@ -10,9 +16,9 @@ const rnd = (a, b) => a + Math.random()*(b-a);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function resize() {
-  dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; hz = H*.72;
+  dpr = SLABY ? 1 : Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; hz = H*.72;
   for (const c of [canvas, fx, land]) { c.width = W*dpr; c.height = H*dpr; c.getContext('2d').setTransform(dpr,0,0,dpr,0,0); }
-  stars = Array.from({length:320}, () => ({ x:rnd(0,W), y:rnd(0,hz), r:Math.random()**3*1.6+.2, p:rnd(0,6) }));
+  stars = Array.from({length:SLABY ? 110 : 320}, () => ({ x:rnd(0,W), y:rnd(0,hz), r:Math.random()**3*1.6+.2, p:rnd(0,6) }));
   // hory
   l.fillStyle = '#0c1730'; l.beginPath(); l.moveTo(0,hz);
   for (let x = 0; x <= W+20; x += 20) l.lineTo(x, hz - H*.09 - Math.sin(x/170)*H*.035 - Math.sin(x/47)*H*.008);
@@ -98,8 +104,8 @@ function burst(x, y) {
   const hue = [40,40,350,205,280,150][Math.floor(rnd(0,6))];
   const heart = Math.random() < .2, size = Math.min(1.2, W/700+.4);
   flash = { x, y, hue, a:.45 };
-  for (let i = 0; i < 170; i++) {
-    const a = i/170*Math.PI*2, v = Math.sqrt(Math.random())*5.5*size;
+  for (let i = 0; i < (SLABY ? 70 : 170); i++) {
+    const a = i/(SLABY ? 70 : 170)*Math.PI*2, v = Math.sqrt(Math.random())*5.5*size;
     const vx = heart ? Math.sin(a)**3*4*size : Math.cos(a)*v;
     const vy = heart ? -(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/4*size : Math.sin(a)*v;
     sparks.push({ x, y, vx, vy, life:rnd(.8,1.2), hue:hue+rnd(-12,12) });
@@ -166,10 +172,10 @@ function draw(t) {
   // záblesk po výbuchu
   if (flash.a > .01) { glow(flash.x, flash.y, H*.55, `hsla(${flash.hue},90%,60%,${flash.a})`); flash.a *= .93; }
   // odraz ve vlnkách
-  for (let y = 0; y < H-hz; y += 3) {
+  for (let y = 0; y < H-hz; y += (SLABY ? 8 : 3)) {
     const wave = Math.sin(y*.35 + t/350) * (1 + y*.05);
     ctx.globalAlpha = .55*(1 - y/(H-hz));
-    for (const img of [fx, land]) ctx.drawImage(img, 0, (hz-y*1.6-3)*dpr, W*dpr, 3*dpr, wave, hz+y, W, 3);
+    for (const img of [fx, land]) ctx.drawImage(img, 0, (hz-y*1.6-3)*dpr, W*dpr, 3*dpr, wave, hz+y, W, SLABY ? 8 : 3);
   }
   ctx.globalAlpha = 1;
   ctx.drawImage(fx,0,0,W,H);

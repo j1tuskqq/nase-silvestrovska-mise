@@ -46,3 +46,13 @@ button { font-size:1rem; padding:10px 26px; }
 /* žádné modré zvýraznění ani označování textu při klepání */
 *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
+
+/* telefon: bez efektů, které se musí každý snímek přepočítávat */
+.slaby #time div{backdrop-filter:none}
+.slaby .mapa:after{display:none}
+.slaby #zv{animation-name:z-portal-lehky}
+@keyframes z-portal-lehky{from{opacity:0}}
+.slaby #zv .z-truhla.z-odemcena svg{animation:none}
+.slaby #zv .z-svitek{filter:none}
+.slaby #zv .z-napis span,.slaby #zv .z-napis strong,.slaby #zv .z-napis small,.slaby #zv .z-znovu{animation-name:z-lehky}
+@keyframes z-lehky{from{opacity:0}}

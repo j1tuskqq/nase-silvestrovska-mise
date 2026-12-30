@@ -486,7 +486,7 @@ try { done = JSON.parse(localStorage.getItem('mise3')) || []; } catch {}
 const ov = add(document.body, 'div', '', 'ov'), paper = add(ov, 'div', '', 'paper');
 const pozadi = window.draw;
 let pozadiCas = 0;
-window.draw = t => { if (t - pozadiCas < 30) return requestAnimationFrame(window.draw); pozadiCas = t; pozadi(t); };
+window.draw = t => { if (t - pozadiCas < 30) return requestAnimationFrame(window.draw); pozadiCas = t; if (SLABY && ov.classList.contains('on')) return requestAnimationFrame(window.draw); pozadi(t); };   // pod mapou a hrami pozadí stojí
 add(document.head, 'style', `
 .nebe{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .ov.on{animation:plynule .9s ease}@keyframes plynule{from{opacity:0}}
@@ -1006,8 +1006,9 @@ function play(i) {
   cv.onpointermove = e => g.move?.(pos(e));
   cv.onpointerup = cv.onpointercancel = () => g.up?.();
   cv.oncontextmenu = e => e.preventDefault();
+  let pozadiHry = -1e9;
   const loop = t => {
-    c = zctx; scene(t); c = ctx;
+    if (!SLABY || t - pozadiHry > 66) { pozadiHry = t; c = zctx; scene(t); c = ctx; }   // na telefonu se kulisa překresluje 15× za sekundu
     ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.drawImage(zadni, dx, 0, 320, 360);
     if (dx) {   // po stranách pokračuje nebe a zrcadlí se jen město s vodou, ať nejsou dva měsíce
       ctx.drawImage(zadni, 0, 0, 4, 300, 0, 0, dx + 1, 150); ctx.drawImage(zadni, 636, 0, 4, 300, dx + 319, 0, dx + 1, 150);
