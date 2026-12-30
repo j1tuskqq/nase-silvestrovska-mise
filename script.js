@@ -561,6 +561,7 @@ add(document.head, 'style', `
 `);
 const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; paper.className = 'paper'; ov.querySelectorAll('.kolem,.zvetseni').forEach(e => e.remove()); add(paper, 'h2', t); };
 let unfolded = false, sky = [];
+try { unfolded = !!localStorage.getItem('rozbaleno'); } catch {}
 add(document.head, 'style', `
 .predek,.zada{background:radial-gradient(circle at 30% 20%,#a3274a,#6a1230 55%,#3d0719);box-shadow:0 0 0 2px #e8c474,0 0 0 6px #4a0a20,0 0 0 7px #e8c474,0 0 40px #ffcf6a77,0 26px 40px #000b}
 .predek{border:0;background:radial-gradient(circle at 30% 20%,#a3274a,#6a1230 55%,#3d0719)}
@@ -700,6 +701,7 @@ function crumple() {
       if (step === 4) {
         burst(innerWidth / 2, innerHeight / 3);
         unfolded = true;
+        if (!admin) try { localStorage.setItem('rozbaleno', 1); } catch {}
         setTimeout(() => { if (ball.isConnected) map(); }, 1800);
       }
     };
