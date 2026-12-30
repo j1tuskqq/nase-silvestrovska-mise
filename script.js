@@ -10,20 +10,37 @@ function el(tag, attrs) {
   clock.appendChild(e);
   return e;
 }
-el('circle', { r:104, fill:'#0c103399', stroke:'#ffd58a', 'stroke-width':2 });
+const lem = el('defs', {});
+lem.innerHTML = `<linearGradient id="zlato" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c2"/><stop offset=".3" stop-color="#c8922f"/><stop offset=".55" stop-color="#ffe7a3"/><stop offset=".8" stop-color="#8a5a14"/><stop offset="1" stop-color="#f3cd73"/></linearGradient>
+<radialGradient id="email" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#2a3f7a"/><stop offset=".65" stop-color="#101a40"/><stop offset="1" stop-color="#050920"/></radialGradient>`;
+el('circle', { r:108, fill:'url(#zlato)' });
+el('circle', { r:99, fill:'#3a2508' });
+el('circle', { r:96, fill:'url(#email)', stroke:'url(#zlato)', 'stroke-width':2 });
+for (let i = 0; i < 60; i++) el('line', { y1:-92, y2:i % 5 ? -88 : -83, stroke:'#e9c478', 'stroke-width':i % 5 ? .8 : 2.4, transform:`rotate(${i*6})` });
+['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((n, i) => {
+  const a = i * Math.PI / 6;
+  el('text', { x:Math.sin(a)*70, y:-Math.cos(a)*70, fill:'url(#zlato)', 'font-family':'Cinzel, serif', 'font-size':14, 'font-weight':700, 'text-anchor':'middle', 'dominant-baseline':'central' }).textContent = n;
+});
+el('circle', { r:40, fill:'none', stroke:'#e9c47855', 'stroke-width':1, 'stroke-dasharray':'2 4' });
+el('path', { d:'M0 34C-16 24-18 14-10 12C-5 11-1 14 0 18C1 14 5 11 10 12C18 14 16 24 0 34Z', fill:'#c93f66', stroke:'url(#zlato)' });
 const dots = [];
 for (let i = 0; i < 12; i++) {
   const a = i * Math.PI / 6;
-  dots.push(el('circle', { cx:Math.sin(a)*86, cy:-Math.cos(a)*86, r:6 }));
+  dots.push(el('circle', { cx:Math.sin(a)*54, cy:-Math.cos(a)*54, r:3.6, stroke:'#e9c478', 'stroke-width':1 }));
 }
-const hHand = el('line', { y2:-48, stroke:'#fff3e4', 'stroke-width':5, 'stroke-linecap':'round' });
-const mHand = el('line', { y2:-70, stroke:'#ff9ec4', 'stroke-width':3, 'stroke-linecap':'round' });
-el('circle', { r:6, fill:'#ffd58a' });
+const hHand = el('path', { d:'M-3 12L-4-30C-11-36-8-46 0-44C8-46 11-36 4-30L3 12Z M0-44L-3-52L0-60L3-52Z', fill:'url(#zlato)', stroke:'#3a2508' });
+const mHand = el('path', { d:'M-2.5 16L-1.5-70L0-82L1.5-70L2.5 16Z', fill:'#fff3d6', stroke:'#8a5a14' });
+const sHand = el('line', { y1:20, y2:-86, stroke:'#ff6f91', 'stroke-width':1.3 });
+el('circle', { r:7, fill:'url(#zlato)', stroke:'#3a2508' });
+el('path', { d:'M-80-45A92 92 0 0 1 45-80C0-62-48-48-80-45Z', fill:'#ffffff14' });
+document.getElementById('clock').setAttribute('viewBox', '-112 -112 224 224');
 
 function tick() {
   const now = new Date();
   hHand.setAttribute('transform', `rotate(${(now.getHours()%12)*30 + now.getMinutes()/2})`);
   mHand.setAttribute('transform', `rotate(${now.getMinutes()*6})`);
+
+  sHand.setAttribute('transform', `rotate(${now.getSeconds()*6})`);
 
   // kolik hodin už se otevřelo (0 až 12)
   const open = now < START ? 0 : Math.min(12, Math.floor((now - START) / 3600000) + 1);
@@ -33,9 +50,24 @@ function tick() {
   document.getElementById('label').textContent = left ? TEXTY.odpocet : TEXTY.novyRok;
   const parts = [[Math.floor(left/86400),'den','dny','dní'], [Math.floor(left/3600)%24,'hodina','hodiny','hodin'],
                  [Math.floor(left/60)%60,'minuta','minuty','minut'], [left%60,'vteřina','vteřiny','vteřin']];
-  document.getElementById('time').innerHTML = parts.map(([n, jedna, dve, pet]) =>
-    `<div><b>${String(n).padStart(2,'0')}</b><span>${n === 1 ? jedna : n > 1 && n < 5 ? dve : pet}</span></div>`).join('');
+  const box = document.getElementById('time');
+  if (!box.children.length) box.innerHTML = '<div><b></b><span></span></div>'.repeat(4);
+  parts.forEach(([n, jedna, dve, pet], i) => {
+    const [b, span] = box.children[i].children, v = String(n).padStart(2,'0');
+    if (b.textContent !== v) { b.textContent = v; b.animate?.([{ transform:'translateY(-45%) rotateX(80deg)', opacity:0 }, { transform:'none', opacity:1 }], { duration:450, easing:'ease-out' }); }
+    span.textContent = n === 1 ? jedna : n > 1 && n < 5 ? dve : pet;
+  });
 }
+document.head.insertAdjacentHTML('beforeend', `<style>
+body main #clock{width:min(190px,46vw,23vh);height:auto;filter:drop-shadow(0 10px 18px #000b) drop-shadow(0 0 22px #f5b45a66)}
+body main #label{font:italic 600 1.15rem 'Cormorant Garamond',serif;color:#ffe2ad;letter-spacing:.05em}
+body main #label:before{content:'✦  '}body main #label:after{content:'  ✦'}
+body main #time{gap:8px;margin-top:6px;perspective:400px}
+body main #time div{position:relative;width:clamp(64px,19vw,84px);padding:9px 0 6px;border:2px solid transparent;border-radius:14px;background:linear-gradient(#1f2f63,#0d1538 49%,#080e28 51%,#121c45) padding-box,linear-gradient(135deg,#fff2c2,#b47f24,#ffe7a3,#7a4e10) border-box;box-shadow:0 10px 20px #000a,0 0 16px #f5b45a44}
+body main #time div:after{content:'';position:absolute;left:0;right:0;top:40%;height:1px;background:#0009;box-shadow:0 1px #ffffff22}
+body main #time b{display:block;font:700 clamp(1.5rem,min(7vw,4.5vh),2.3rem) 'Cinzel',serif;color:#ffe9b0;background:none;text-shadow:0 2px 3px #000,0 0 12px #f5b45a88}
+body main #time span{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;color:#d9b87a}
+</style>`);
 tick();
 setInterval(tick, 1000);
 
@@ -275,23 +307,51 @@ function shape(type, x, y, s, col) {
 // pozadí her: vlastní noční krajina s polární září (každá mise má jinou barvu)
 let tema = 0;
 const luna = new Image(); luna.src = 'mesic.png';
+const vrstvy = {};
+function krajina(n) {
+  if (vrstvy[n]) return vrstvy[n];
+  const k = document.createElement('canvas'); k.width = 640; k.height = 720;
+  const x = k.getContext('2d'); x.scale(2, 2);
+  const h = 200 + (n * 37) % 150;
+  const zare = (a, b, r, col) => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, col); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); };
+  const obl = x.createLinearGradient(0, 0, 0, 270);
+  obl.addColorStop(0, '#02040f'); obl.addColorStop(.55, `hsl(${h} 60% 16%)`); obl.addColorStop(1, `hsl(${h + 50} 55% 42%)`);
+  x.fillStyle = obl; x.fillRect(0, 0, 320, 270);
+  for (let i = 0; i < 90; i++) { const a = rnd(-20, 340); zare(a, 200 - a * .55 + rnd(-35, 35), rnd(10, 45), `hsla(${h + rnd(-40, 60)},80%,70%,.07)`); }   // mléčná dráha
+  for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(255,${235 + rnd(-20, 20)},${230 + rnd(-30, 25)},${rnd(.2, .9)})`; const r = Math.random() ** 4 * 1.5 + .25; x.fillRect(rnd(0, 320), rnd(0, 230), r, r); }
+  zare(276, 66, 70, 'rgba(255,230,180,.3)');
+  for (const [zaklad, vys, col, snih] of [[235, 75, `hsl(${h} 38% 24%)`, .5], [255, 48, `hsl(${h} 45% 15%)`, .2]]) {   // hory se sněhem
+    const body = []; for (let a = 0; a <= 336; a += 42) body.push([a + rnd(-12, 12), zaklad - rnd(.25, 1) * vys], [a + 21, zaklad - rnd(0, .3) * vys]);
+    x.fillStyle = col; x.beginPath(); x.moveTo(-20, 270); body.forEach(p => x.lineTo(...p)); x.lineTo(340, 270); x.fill();
+    x.fillStyle = `rgba(220,232,255,${snih})`;
+    for (let i = 0; i < body.length; i += 2) { const [a, b] = body[i]; x.beginPath(); x.moveTo(a, b); x.lineTo(a + 13, b + 17); x.lineTo(a + 5, b + 13); x.lineTo(a, b + 21); x.lineTo(a - 5, b + 12); x.lineTo(a - 12, b + 16); x.fill(); }
+    zare(160, zaklad + 22, 190, 'rgba(160,185,240,.16)');   // mlha
+  }
+  const smrk = (a, b, v, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(a, b - v); for (let i = 1; i <= 5; i++) { x.lineTo(a + v * .06 * i + 1, b - v + i * v / 5); x.lineTo(a + 1, b - v + i * v / 5 - 3); } for (let i = 5; i >= 1; i--) { x.lineTo(a - 1, b - v + i * v / 5 - 3); x.lineTo(a - v * .06 * i - 1, b - v + i * v / 5); } x.fill(); };
+  for (let a = 0; a < 325; a += 5) smrk(a, 272 + rnd(-3, 3), rnd(10, 24), '#0a1230');
+  const voda = x.createLinearGradient(0, 270, 0, 360); voda.addColorStop(0, `hsl(${h + 30} 45% 22%)`); voda.addColorStop(1, '#030612');
+  x.fillStyle = voda; x.fillRect(0, 270, 320, 90);
+  for (let i = 0; i < 150; i++) { const b = rnd(272, 358), stred = Math.random() < .5; x.fillStyle = stred ? `rgba(255,225,170,${rnd(.15, .5)})` : 'rgba(170,200,255,.14)'; x.fillRect(stred ? 276 + rnd(-16, 16) * (b - 250) / 50 : rnd(0, 320), b, rnd(3, 16), 1); }
+  for (let a = -5; a < 80; a += 11) { smrk(a, 362, rnd(55, 120) * (1 - a / 130), '#020410'); smrk(320 - a, 362, rnd(55, 120) * (1 - a / 130), '#020410'); }
+  return vrstvy[n] = k;
+}
 function scene(t) {
   const h = 200 + (tema * 37) % 150;
-  const g = c.createLinearGradient(0, 0, 0, 360);
-  g.addColorStop(0, '#040719'); g.addColorStop(.6, `hsl(${h} 55% 18%)`); g.addColorStop(1, `hsl(${h + 30} 50% 30%)`);
-  c.fillStyle = g; c.fillRect(0, 0, 320, 360);
-  for (let k = 0; k < 3; k++) {   // polární záře
-    c.strokeStyle = `hsla(${h - 60 + k * 45},90%,65%,.09)`; c.lineWidth = 34; c.beginPath();
-    for (let x = -10; x <= 330; x += 10) c.lineTo(x, 70 + k * 30 + Math.sin(x / 55 + t / 1800 + k * 2) * 22);
-    c.stroke();
+  c.drawImage(krajina(tema), 0, 0, 320, 360);
+  for (let k = 0; k < 3; k++) {   // vlnící se polární záře
+    for (let x = 0; x <= 320; x += 5) {
+      const y = 55 + k * 28 + Math.sin(x / 55 + t / 1800 + k * 2) * 22, g = c.createLinearGradient(0, y - 40, 0, y + 8);
+      g.addColorStop(0, 'transparent'); g.addColorStop(1, `hsla(${h - 60 + k * 45},90%,65%,${.07 + .05 * Math.sin(x / 9 + t / 500)})`);
+      c.fillStyle = g; c.fillRect(x, y - 40, 5, 48);
+    }
   }
-  for (let i = 0; i < 90; i++) { c.globalAlpha = .4 + .4 * Math.sin(t / 600 + i); c.fillStyle = '#fff'; c.fillRect((i * 83) % 320, (i * 47) % 260, i % 9 ? 1 : 2, i % 9 ? 1 : 2); }
-  c.globalAlpha = .9; if (luna.width) c.drawImage(luna, 262, 46, 36, 36); c.globalAlpha = 1;
-  for (const [y, col, v] of [[300, '#0b1230', 26], [330, '#050919', 36]]) {   // kopce se smrky
-    c.fillStyle = col; c.beginPath(); c.moveTo(0, 360);
-    for (let x = 0; x <= 328; x += 8) { const z = y + Math.sin(x / 60 + v) * 14; c.lineTo(x, z); c.lineTo(x + 4, z - v * (.4 + (x * 7 % 13) / 20)); }
-    c.lineTo(320, 360); c.fill();
-  }
+  if (luna.width) c.drawImage(luna, 258, 48, 36, 36);
+  for (let i = 0; i < 25; i++) circle((i * 83) % 320, (i * 47) % 200, .4 + .9 * Math.abs(Math.sin(t / 700 + i)), '#fff');
+  const p = (t % 6000) / 700;   // padající hvězda
+  if (p < 1) { c.strokeStyle = `rgba(255,245,220,${1 - p})`; c.lineWidth = 1.5; c.beginPath(); c.moveTo(40 + p * 150, 50 + p * 60); c.lineTo(10 + p * 150, 38 + p * 60); c.stroke(); }
+  c.shadowColor = '#ffe58a'; c.shadowBlur = 8;
+  for (let i = 0; i < 14; i++) circle((i * 71 + Math.sin(t / 900 + i) * 18 + 320) % 320, 285 + (i * 29) % 65 + Math.cos(t / 700 + i * 2) * 8, 1.3, `rgba(255,230,140,${.3 + .7 * Math.abs(Math.sin(t / 500 + i))})`);
+  c.shadowBlur = 0;
 }
 const spark = (x, y, col = '#ffd58a', n = 20, v = 3) => { for (let i = 0; i < n; i++) parts.push({ x, y, vx:rnd(-v, v), vy:rnd(-v, v), a:1, col }); };
 
@@ -525,6 +585,19 @@ function crumple() {
   skvrna(392, 560, 50, 'rgba(120,20,40,.35)'); q.fillStyle = '#8a1f36'; q.beginPath(); q.arc(392, 560, 30, 0, 7); q.fill();
   q.fillStyle = '#ffd9a8'; q.font = '700 24px Cinzel, serif'; q.fillText('J♥J', 392, 569);
 
+  for (let i = 0; i < 9000; i++) { q.fillStyle = i % 2 ? 'rgba(255,250,230,.35)' : 'rgba(90,60,25,.16)'; q.fillRect(rnd(0, 480), rnd(0, 640), rnd(.6, 2.4), .8); }   // vlákna papíru
+  const zahyby = document.createElement('canvas'); zahyby.width = 240; zahyby.height = 320;
+  { const z = zahyby.getContext('2d'), img = z.createImageData(240, 320);
+    const sit = n => Array.from({length:n}, () => [rnd(0, 240), rnd(0, 320), rnd(-1, 1), rnd(-1, 1)]);
+    const vrstvaA = sit(38), vrstvaB = sit(150);
+    const ploska = (S, a, b) => { let m = 1e9, m2 = 1e9, f; for (const p of S) { const d = Math.hypot(a - p[0], b - p[1]); if (d < m) { m2 = m; m = d; f = p; } else if (d < m2) m2 = d; }
+      return ((a - f[0]) * f[2] + (b - f[1]) * f[3]) / 34 + (f[2] + f[3]) * .35 + Math.max(0, 1 - (m2 - m) / 2.6) * (f[2] > 0 ? .85 : -.85); };
+    for (let b = 0; b < 320; b++) for (let a = 0; a < 240; a++) {
+      const v = Math.max(-1, Math.min(1, ploska(vrstvaA, a, b) * .75 + ploska(vrstvaB, a, b) * .4)), i = (b * 240 + a) * 4;
+      img.data.set(v > 0 ? [255, 250, 232, v * 170] : [55, 30, 8, -v * 185], i);
+    }
+    z.putImageData(img, 0, 0); }
+
   const W = 8, H = 11, V = [];
   for (let j = 0; j <= H; j++) for (let i = 0; i <= W; i++) {
     const f = [20 + i * 440 / W, 20 + j * 600 / H], dx = (f[0] - 240) / 220, dy = (f[1] - 320) / 300;
@@ -561,7 +634,10 @@ function crumple() {
     }
     x.globalCompositeOperation = 'source-atop';
     const kg = x.createRadialGradient(190, 250, 20, 240, 320, 230); kg.addColorStop(0, `rgba(255,248,220,${t * .25})`); kg.addColorStop(1, `rgba(50,25,5,${t * .65})`);
-    x.fillStyle = kg; x.fillRect(0, 0, 480, 640); x.globalCompositeOperation = 'source-over';
+    x.fillStyle = kg; x.fillRect(0, 0, 480, 640);
+    x.globalAlpha = .28 + t * .72; x.drawImage(zahyby, 0, 0, 480, 640); x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+    ball.style.filter = 'drop-shadow(0 18px 16px #000b)';
     ball.style.transform = `scale(${1 - t * .2}) rotate(${t * -18}deg)`;
   };
   const stupne = [1, .72, .46, .22, 0];
