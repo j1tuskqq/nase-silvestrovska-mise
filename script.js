@@ -307,58 +307,81 @@ function shape(type, x, y, s, col) {
 // pozadí her: vlastní noční krajina s polární září (každá mise má jinou barvu)
 let tema = 0;
 const luna = new Image(); luna.src = 'mesic.png';
-const vrstvy = {};
+// pozadí her = scéna z úvodní stránky bez mola a postav, pro každou misi jiná
+const vrstvy = {}, HZ = 265;
+const nebeHer = document.createElement('canvas'); nebeHer.width = 640; nebeHer.height = 720;
+const BARVY = [[228,330],[262,20],[205,265],[245,350],[215,185],[285,335],[232,30],[195,250],[255,300],[220,355],[270,25],[238,42]];
+const STAVBY = ['vez','zamek','mlyn','kostel','majak','most','zamek','kostel','vez','majak','mlyn','zamek'];
 function krajina(n) {
   if (vrstvy[n]) return vrstvy[n];
   const k = document.createElement('canvas'); k.width = 640; k.height = 720;
   const x = k.getContext('2d'); x.scale(2, 2);
-  const h = 200 + (n * 37) % 150;
+  const [h, h2] = BARVY[n];
   const zare = (a, b, r, col) => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, col); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); };
-  const obl = x.createLinearGradient(0, 0, 0, 270);
-  obl.addColorStop(0, '#02040f'); obl.addColorStop(.55, `hsl(${h} 60% 16%)`); obl.addColorStop(1, `hsl(${h + 50} 55% 42%)`);
-  x.fillStyle = obl; x.fillRect(0, 0, 320, 270);
-  for (let i = 0; i < 90; i++) { const a = rnd(-20, 340); zare(a, 200 - a * .55 + rnd(-35, 35), rnd(10, 45), `hsla(${h + rnd(-40, 60)},80%,70%,.07)`); }   // mléčná dráha
-  for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(255,${235 + rnd(-20, 20)},${230 + rnd(-30, 25)},${rnd(.2, .9)})`; const r = Math.random() ** 4 * 1.5 + .25; x.fillRect(rnd(0, 320), rnd(0, 230), r, r); }
-  zare(276, 66, 70, 'rgba(255,230,180,.3)');
-  for (const [zaklad, vys, col, snih] of [[235, 75, `hsl(${h} 38% 24%)`, .5], [255, 48, `hsl(${h} 45% 15%)`, .2]]) {   // hory se sněhem
-    const body = []; for (let a = 0; a <= 336; a += 42) body.push([a + rnd(-12, 12), zaklad - rnd(.25, 1) * vys], [a + 21, zaklad - rnd(0, .3) * vys]);
-    x.fillStyle = col; x.beginPath(); x.moveTo(-20, 270); body.forEach(p => x.lineTo(...p)); x.lineTo(340, 270); x.fill();
-    x.fillStyle = `rgba(220,232,255,${snih})`;
-    for (let i = 0; i < body.length; i += 2) { const [a, b] = body[i]; x.beginPath(); x.moveTo(a, b); x.lineTo(a + 13, b + 17); x.lineTo(a + 5, b + 13); x.lineTo(a, b + 21); x.lineTo(a - 5, b + 12); x.lineTo(a - 12, b + 16); x.fill(); }
-    zare(160, zaklad + 22, 190, 'rgba(160,185,240,.16)');   // mlha
+  const tvar = (body, col) => { x.fillStyle = col; x.beginPath(); body.forEach(p => x.lineTo(...p)); x.fill(); };
+  const okno = (a, b, w = 2, v = 3) => { x.fillStyle = `hsl(${rnd(30, 48)} 100% ${rnd(58, 80)}%)`; x.fillRect(a, b, w, v); };
+  const obl = x.createLinearGradient(0, 0, 0, HZ);
+  obl.addColorStop(0, '#030617'); obl.addColorStop(.6, `hsl(${h} 55% 20%)`); obl.addColorStop(1, `hsl(${h2} 45% 40%)`);
+  x.fillStyle = obl; x.fillRect(0, 0, 320, HZ);
+  for (let i = 0; i < 70; i++) { const a = rnd(-20, 340); zare(a, (n % 2 ? 60 + a * .3 : 180 - a * .4) + rnd(-25, 25), rnd(10, 40), `hsla(${h + rnd(-30, 50)},80%,72%,.06)`); }
+  for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(255,240,225,${rnd(.2, .9)})`; const r = Math.random() ** 4 * 1.4 + .25; x.fillRect(rnd(0, 320), rnd(0, 200), r, r); }
+  const mx = [262, 58, 250, 70][n % 4], mr = 15 + (n % 3) * 5;
+  zare(mx, 62, mr * 5, 'rgba(255,230,185,.3)');
+  if (luna.width) x.drawImage(luna, mx - mr, 62 - mr, mr * 2, mr * 2); else { x.fillStyle = '#fbeed2'; x.beginPath(); x.arc(mx, 62, mr, 0, 7); x.fill(); }
+  for (let i = 0; i < 14; i++) zare(rnd(0, 320), rnd(95, 160), rnd(18, 45), `hsla(${h2},40%,70%,.08)`);   // obláčky
+  for (const [zak, v, col, faze] of [[232, 34, `hsl(${h} 36% 23%)`, n], [247, 24, `hsl(${h} 44% 15%)`, n * 2.3]]) {   // hory
+    const body = [[0, HZ]]; for (let a = 0; a <= 320; a += 8) body.push([a, zak - v * Math.abs(Math.sin(a / 57 + faze)) - Math.sin(a / 19 + faze) * 5 - rnd(0, 3)]);
+    body.push([320, HZ]); tvar(body, col); zare(160, zak + 14, 170, 'rgba(160,185,240,.13)');
   }
-  const smrk = (a, b, v, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(a, b - v); for (let i = 1; i <= 5; i++) { x.lineTo(a + v * .06 * i + 1, b - v + i * v / 5); x.lineTo(a + 1, b - v + i * v / 5 - 3); } for (let i = 5; i >= 1; i--) { x.lineTo(a - 1, b - v + i * v / 5 - 3); x.lineTo(a - v * .06 * i - 1, b - v + i * v / 5); } x.fill(); };
-  for (let a = 0; a < 325; a += 5) smrk(a, 272 + rnd(-3, 3), rnd(10, 24), '#0a1230');
-  const voda = x.createLinearGradient(0, 270, 0, 360); voda.addColorStop(0, `hsl(${h + 30} 45% 22%)`); voda.addColorStop(1, '#030612');
-  x.fillStyle = voda; x.fillRect(0, 270, 320, 90);
-  for (let i = 0; i < 150; i++) { const b = rnd(272, 358), stred = Math.random() < .5; x.fillStyle = stred ? `rgba(255,225,170,${rnd(.15, .5)})` : 'rgba(170,200,255,.14)'; x.fillRect(stred ? 276 + rnd(-16, 16) * (b - 250) / 50 : rnd(0, 320), b, rnd(3, 16), 1); }
-  for (let a = -5; a < 80; a += 11) { smrk(a, 362, rnd(55, 120) * (1 - a / 130), '#020410'); smrk(320 - a, 362, rnd(55, 120) * (1 - a / 130), '#020410'); }
+  for (let a = 0; a < 324; a += 4) { const v = rnd(7, 19); tvar([[a - 4, HZ - 8], [a, HZ - 8 - v], [a + 4, HZ - 8]], '#0c1634'); }
+  for (let a = -4; a < 320; ) {   // paneláky s okny
+    const w = rnd(12, 24), v = rnd(10, 34);
+    x.fillStyle = '#080f24'; x.fillRect(a, HZ - v, w, v); x.fillStyle = '#9ab4e62e'; x.fillRect(a, HZ - v, w, 1); x.fillRect(a + 3, HZ - v - 3, 4, 3);
+    for (let i = 3; i < w - 3; i += 5) for (let j = 4; j < v - 3; j += 6) if (Math.random() < .38) okno(a + i, HZ - v + j);
+    a += w + rnd(1, 6);
+  }
+  // hlavní stavba, u každé mise na jiném místě
+  const a = [66, 232, 160, 96, 254][n % 5], t = STAVBY[n], C = '#060b1d';
+  const vez = (vx, w, v, st) => { x.fillStyle = C; x.fillRect(vx - w / 2, HZ - v, w, v); tvar([[vx - w / 2 - 2, HZ - v], [vx, HZ - v - st], [vx + w / 2 + 2, HZ - v]], '#1a1c46'); for (let y = 8; y < v - 6; y += 13) okno(vx - 1.5, HZ - v + y, 3, 5); };
+  zare(a, HZ - 30, 60, 'rgba(255,190,110,.22)');
+  if (t === 'vez') vez(a, 18, 84, 34);
+  if (t === 'zamek') { x.fillStyle = C; x.fillRect(a - 34, HZ - 40, 68, 40); vez(a - 34, 13, 56, 22); vez(a + 34, 13, 56, 22); vez(a, 18, 72, 28); for (let i = -24; i <= 24; i += 8) okno(a + i, HZ - 24, 3, 6); }
+  if (t === 'kostel') { x.fillStyle = C; x.fillRect(a, HZ - 30, 36, 30); tvar([[a - 2, HZ - 30], [a + 18, HZ - 46], [a + 38, HZ - 30]], '#1a1c46'); vez(a - 6, 15, 62, 36); for (let i = 7; i < 32; i += 9) okno(a + i, HZ - 20, 4, 9); }
+  if (t === 'mlyn') { vez(a, 22, 52, 18); x.save(); x.translate(a, HZ - 54); x.rotate(.4 + n); for (let i = 0; i < 4; i++) { x.rotate(Math.PI / 2); x.fillStyle = '#10163a'; x.fillRect(2, -2, 34, 4); x.fillRect(12, 2, 22, 8); } x.restore(); }
+  if (t === 'majak') { tvar([[a - 12, HZ], [a - 6, HZ - 76], [a + 6, HZ - 76], [a + 12, HZ]], C); for (let y = 18; y < 70; y += 18) { x.fillStyle = '#7a2440'; x.fillRect(a - 9, HZ - y, 18, 6); } zare(a, HZ - 82, 40, 'rgba(255,235,170,.7)'); tvar([[a - 6, HZ - 76], [a - 4, HZ - 88], [a + 4, HZ - 88], [a + 6, HZ - 76]], '#ffe9a0'); tvar([[a, HZ - 82], [a + 150, HZ - 118], [a + 150, HZ - 70]], 'rgba(255,240,190,.09)'); }
+  if (t === 'most') { x.strokeStyle = C; x.lineWidth = 6; x.beginPath(); x.moveTo(0, HZ - 14); x.lineTo(320, HZ - 14); x.stroke(); x.lineWidth = 4; for (let m = 0; m < 320; m += 40) { x.beginPath(); x.arc(m + 20, HZ + 3, 18, Math.PI, 0); x.stroke(); okno(m, HZ - 26, 3, 4); zare(m + 1, HZ - 24, 10, 'rgba(255,210,120,.6)'); } }
   return vrstvy[n] = k;
 }
 function scene(t) {
-  const h = 200 + (tema * 37) % 150;
-  c.drawImage(krajina(tema), 0, 0, 320, 360);
-  for (let k = 0; k < 3; k++) {   // vlnící se polární záře
-    for (let x = 0; x <= 320; x += 5) {
-      const y = 55 + k * 28 + Math.sin(x / 55 + t / 1800 + k * 2) * 22, g = c.createLinearGradient(0, y - 40, 0, y + 8);
-      g.addColorStop(0, 'transparent'); g.addColorStop(1, `hsla(${h - 60 + k * 45},90%,65%,${.07 + .05 * Math.sin(x / 9 + t / 500)})`);
-      c.fillStyle = g; c.fillRect(x, y - 40, 5, 48);
+  const zaklad = krajina(tema), n = nebeHer.getContext('2d');
+  n.setTransform(2, 0, 0, 2, 0, 0); n.globalCompositeOperation = 'source-over'; n.drawImage(zaklad, 0, 0, 320, 360);
+  n.globalCompositeOperation = 'lighter'; n.lineCap = 'round';
+  for (let k = 0; k < 3; k++) {   // ohňostroje
+    const cas = t / 2600 + k / 3, faze = cas % 1, id = Math.floor(cas) * 7 + k * 13 + tema;
+    const fx0 = 40 + (id * 97) % 240, fy = 55 + (id * 53) % 90, hue = [42, 340, 200, 280, 150][id % 5];
+    if (faze < .25) { const y = HZ - (HZ - fy) * faze * 4; n.strokeStyle = '#ffd9a0'; n.lineWidth = 1.5; n.beginPath(); n.moveTo(fx0, y); n.lineTo(fx0, y + 18); n.stroke(); continue; }
+    const u = (faze - .25) / .75, R = 52 * (1 - (1 - u) ** 3);
+    for (let i = 0; i < 56; i++) {
+      const a = i * .1122 * (i % 2 ? 1 : 1) + i * 0, d = R * (i % 2 ? 1 : .62), ux = Math.cos(i * 6.283 / 56), uy = Math.sin(i * 6.283 / 56);
+      n.strokeStyle = `hsla(${hue + (i % 2) * 30},100%,70%,${1 - u})`; n.lineWidth = 1.4; n.beginPath();
+      n.moveTo(fx0 + ux * d * .75, fy + uy * d * .75 + u * u * 22); n.lineTo(fx0 + ux * d, fy + uy * d + u * u * 26); n.stroke();
     }
   }
-  if (luna.width) c.drawImage(luna, 258, 48, 36, 36);
-  for (let i = 0; i < 25; i++) circle((i * 83) % 320, (i * 47) % 200, .4 + .9 * Math.abs(Math.sin(t / 700 + i)), '#fff');
-  const p = (t % 6000) / 700;   // padající hvězda
-  if (p < 1) { c.strokeStyle = `rgba(255,245,220,${1 - p})`; c.lineWidth = 1.5; c.beginPath(); c.moveTo(40 + p * 150, 50 + p * 60); c.lineTo(10 + p * 150, 38 + p * 60); c.stroke(); }
-  c.shadowColor = '#ffe58a'; c.shadowBlur = 8;
-  for (let i = 0; i < 14; i++) circle((i * 71 + Math.sin(t / 900 + i) * 18 + 320) % 320, 285 + (i * 29) % 65 + Math.cos(t / 700 + i * 2) * 8, 1.3, `rgba(255,230,140,${.3 + .7 * Math.abs(Math.sin(t / 500 + i))})`);
-  c.shadowBlur = 0;
+  c.drawImage(nebeHer, 0, 0, 320, 360);
+  const voda = c.createLinearGradient(0, HZ, 0, 360); voda.addColorStop(0, '#1c2148'); voda.addColorStop(1, '#030612'); c.fillStyle = voda; c.fillRect(0, HZ, 320, 95);
+  for (let y = 0; y < 95; y += 2) { c.globalAlpha = .75 * (1 - y / 120); c.drawImage(nebeHer, 0, (HZ - y * 1.5 - 3) * 2, 640, 6, Math.sin(y * .4 + t / 320) * (1 + y * .05), HZ + y, 320, 2); }
+  c.globalAlpha = 1;
+  for (let i = 0; i < 3 && tema % 3 === 1; i++) { const bx = (t / (90 + i * 30) + i * 130) % 380 - 30, by = 290 + i * 24; c.fillStyle = '#02040c'; c.beginPath(); c.moveTo(bx - 18, by); c.lineTo(bx + 18, by); c.lineTo(bx + 11, by + 7); c.lineTo(bx - 11, by + 7); c.fill(); circle(bx, by - 6, 2.5, '#ffd27a'); }   // loďky
+  for (let i = 0; i < 10 && tema % 3 === 2; i++) { const ly = 330 - (t / 45 + i * 41) % 330, lx = (i * 67) % 320 + Math.sin(t / 900 + i) * 9; c.shadowColor = '#ffab4a'; c.shadowBlur = 10; c.fillStyle = '#ffb45ccc'; c.fillRect(lx, ly, 6, 8); c.shadowBlur = 0; }   // lampiony
+  for (let i = 0; i < 45 && tema % 3 === 0; i++) circle((i * 71 + Math.sin(t / 900 + i) * 14 + 320) % 320, (t / 40 + i * 53) % 360, .5 + i % 3 * .4, '#ffffffaa');   // sníh
+  c.fillStyle = '#03061433'; c.fillRect(0, 0, 320, 360);
 }
 const spark = (x, y, col = '#ffd58a', n = 20, v = 3) => { for (let i = 0; i < n; i++) parts.push({ x, y, vx:rnd(-v, v), vy:rnd(-v, v), a:1, col }); };
 
 // ----- hry (každá zvlášť) -----
 function lampiony(win) {
   let n = 0; const L = Array.from({length:7}, () => ({ x:rnd(30,290), y:rnd(80,400), v:rnd(1,2.2) }));
-  return { draw() { for (const l of L) { l.y -= l.v; if (l.y < -30) l.y = 390; shape('lantern', l.x + Math.sin(l.y / 30) * 8, l.y, 22, '#ff9d4d'); } text(`Lampiony: ${n}/10`); },
+  return { draw() { for (const l of L) { l.y -= l.v; if (l.y < -30) l.y = 390; shape('lantern', l.x + Math.sin(l.y / 30) * 8, l.y, 22, '#ff9d4d'); } text(`Lampiony: ${n}/18`); },
     down(p) { for (const l of L) if (near(p, l.x, l.y, 30)) { spark(l.x, l.y); l.y = 390; l.x = rnd(30,290); if (++n === 18) win(); } } };
 }
 function prskavka(win) {
@@ -371,7 +394,7 @@ function sklenice(win) {
   let x = 160, n = 0; const s = { x:160, y:0 };
   return { draw() { s.y += 2.6 + n * .15; if (near(s, x, 310, 30)) { n++; spark(x, 300); s.y = 400; if (n === 18) win(); }
       if (s.y > 370) { s.y = 40; s.x = rnd(30,290); } shape('star', s.x, s.y, 14, '#ffe27a');
-      c.strokeStyle = '#bfe3ff'; c.lineWidth = 3; c.strokeRect(x - 28, 290, 56, 60); c.fillStyle = '#ffe27a66'; c.fillRect(x - 26, 348 - n * 3, 52, n * 4.5); text(`Chyť hvězdy: ${n}/12`); },
+      c.strokeStyle = '#bfe3ff'; c.lineWidth = 3; c.strokeRect(x - 28, 290, 56, 60); c.fillStyle = '#ffe27a66'; c.fillRect(x - 26, 348 - n * 3, 52, n * 4.5); text(`Chyť hvězdy: ${n}/18`); },
     down(p) { x = p.x; }, move(p) { x = p.x; } };
 }
 function olovo(win) {
@@ -598,6 +621,18 @@ function crumple() {
     }
     z.putImageData(img, 0, 0); }
 
+  q.save(); q.clearRect(0, 0, 480, 640); q.fillStyle = '#0b1438'; q.fillRect(0, 0, 480, 640); q.scale(1.2, 1.2);
+  landscape(q);
+  for (let i = 0; i < 4; i++) {
+    const [a, b] = P[i], tx = i % 2 ? 20 : 180;
+    q.save(); q.translate(a - 46, b - 46); q.scale(.92, .92); medailon(q, TYPY[i], false); q.restore();
+    q.lineWidth = 3; q.strokeStyle = '#e3bd62'; q.beginPath(); q.arc(a, b, 48, 0, 7); q.stroke();
+    q.fillStyle = '#1b1850'; q.lineWidth = 1; q.beginPath(); q.roundRect(tx, b - 33, 200, 66, 12); q.fill(); q.stroke();
+    q.textAlign = 'center'; q.fillStyle = '#f7e3a1'; q.font = '700 13px Cinzel, serif'; q.fillText(MISTA[i], tx + 100, b - 9);
+    q.fillStyle = '#f8ecc8'; q.font = '600 13px "Cormorant Garamond", serif'; q.fillText(MISE[i][0], tx + 100, b + 11);
+  }
+  q.restore(); q.strokeStyle = '#d9b45a'; q.lineWidth = 4; q.strokeRect(6, 6, 468, 628);
+
   const W = 8, H = 11, V = [];
   for (let j = 0; j <= H; j++) for (let i = 0; i <= W; i++) {
     const f = [20 + i * 440 / W, 20 + j * 600 / H], dx = (f[0] - 240) / 220, dy = (f[1] - 320) / 300;
@@ -708,35 +743,21 @@ function building(x, type, lit) {
   if (type === 'tree') { box(x, -5, 2, 10, 22, '#7a4a22'); [[-15,-4,15],[15,-4,15],[0,-18,19],[0,0,14]].forEach(([a,b,r]) => { x.beginPath(); x.arc(a,b,r,0,7); x.fillStyle = '#6f8246'; x.fill(); x.stroke(); }); [[-14,-6],[5,-20],[13,0]].forEach(([a,b]) => { x.fillStyle = lit ? '#ffcf4d' : '#d98a8a'; x.beginPath(); x.arc(a,b,3,0,7); x.fill(); }); }
 }
 function landscape(x) {
-  let z = 7; const r = () => (z = z * 16807 % 2147483647) / 2147483647, mezi = (a, b) => a + r() * (b - a);
-  const skvrna = (a, b, R, col) => { const g = x.createRadialGradient(a, b, 0, a, b, R); g.addColorStop(0, col); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(a - R, b - R, R * 2, R * 2); };
-  const tvar = (body, col) => { x.beginPath(); body.forEach(p => x.lineTo(...p)); x.closePath(); x.fillStyle = col; x.fill(); x.stroke(); };
-  // pergamen: stejné barvy jako zmačkaná mapa
-  x.fillStyle = '#e8cf95'; x.fillRect(0, 0, 400, 1640);
-  for (let i = 0; i < 260; i++) skvrna(r() * 400, r() * 1640, mezi(20, 90), i % 3 ? 'rgba(255,246,208,.34)' : 'rgba(150,100,40,.16)');
-  for (let i = 0; i < 14000; i++) { x.fillStyle = i % 2 ? 'rgba(255,250,230,.4)' : 'rgba(90,60,25,.16)'; x.fillRect(r() * 400, r() * 1640, mezi(.5, 2.4), .7); }
-  for (let y = 0; y < 1640; y += 130) for (const [dx, col] of [[0, 'rgba(110,70,25,.2)'], [2, 'rgba(255,250,225,.45)']]) { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y + dx); for (let a = 0; a <= 400; a += 50) x.lineTo(a, y + dx + Math.sin(a + y) * 5); x.stroke(); }   // sklady
-  x.strokeStyle = 'rgba(110,70,25,.2)'; x.beginPath(); x.moveTo(200, 0); for (let y = 0; y <= 1640; y += 90) x.lineTo(200 + Math.sin(y) * 4, y); x.stroke();
-  // řeka
-  for (const [w, col] of [[15, '#5a3812'], [12, '#8fb4b4'], [3, '#cfe3da']]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(-10, 430); x.bezierCurveTo(260, 480, 80, 780, 290, 840); x.bezierCurveTo(470, 900, 180, 1180, 410, 1270); x.stroke(); }
-  // hory a lesy tuší
-  x.strokeStyle = '#4a2c14'; x.lineWidth = 1.2;
-  for (let n = 0; n < 24; n++) { const a = (n % 2 ? mezi(290, 370) : mezi(30, 110)), b = 130 + n * 62 + mezi(-10, 10);
-    if (n % 4 < 2) for (let k = 0; k < 3; k++) { const c = a + k * 19 - 19, d = b + (k % 2) * 9, v = mezi(20, 34); tvar([[c - 18, d], [c, d - v], [c + 18, d]], '#c9a66a'); tvar([[c, d - v], [c + 18, d], [c + 3, d]], '#97733f'); tvar([[c - 6, d - v * .66], [c, d - v], [c + 6, d - v * .66], [c, d - v * .75]], '#fff6df'); }
-    else for (let k = 0; k < 14; k++) { const c = a + mezi(-28, 28), d = b + mezi(-16, 16); tvar([[c - 6, d], [c, d - 15], [c + 6, d]], k % 3 ? '#5d6b3a' : '#414f2c'); } }
-  // červená cesta
-  x.lineCap = 'round';
-  for (const [w, col, dash] of [[9, '#fff3cf99', []], [3.5, '#8a1f36', [2, 10]]]) { x.lineWidth = w; x.strokeStyle = col; x.setLineDash(dash); x.beginPath(); x.moveTo(...P[0]);
-    for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i]; x.bezierCurveTo(a, b + (d - b) * .6, c, d - (d - b) * .6, c, d); } x.stroke(); }
-  x.setLineDash([]);
-  // kompas a pečeť
-  x.save(); x.translate(52, 1565); x.strokeStyle = '#5a3812'; x.lineWidth = 1.5; for (const R of [30, 24]) { x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke(); }
-  for (let i = 0; i < 8; i++) { x.rotate(Math.PI / 4); tvar([[0, i % 2 ? -36 : -24], [5, -5], [0, 0], [-5, -5]], i % 2 ? '#6e1a2c' : '#c89b3c'); } x.restore();
-  skvrna(350, 1565, 48, 'rgba(120,20,40,.35)'); x.fillStyle = '#8a1f36'; x.beginPath(); x.arc(350, 1565, 27, 0, 7); x.fill(); x.textAlign = 'center'; x.fillStyle = '#ffd9a8'; x.font = '700 18px Cinzel, serif'; x.fillText('J♥J', 350, 1572);
-  // ohořelé okraje a rám
-  for (let i = 0; i < 520; i++) { const bok = i % 5 < 4; skvrna(bok ? (i % 2) * 400 : r() * 400, bok ? r() * 1640 : (i % 2) * 1640, mezi(8, 26), 'rgba(75,35,8,.5)'); }
-  x.strokeStyle = '#5a3812'; for (const [o, w] of [[16, 3], [22, 1]]) { x.lineWidth = w; x.strokeRect(o, o, 400 - o * 2, 1640 - o * 2); }
-  x.font = '400 38px "Great Vibes", cursive'; x.fillStyle = '#6e1a2c'; x.fillText('Království nás dvou', 200, 58);
+  let z = 7; const r = () => (z = z * 16807 % 2147483647) / 2147483647;
+  const zlato = x.createLinearGradient(0, 0, 400, 300); [['#8c6a24',0],['#f7e3a1',.3],['#c89b3c',.55],['#fff1bd',.75],['#9a7428',1]].forEach(([c, s]) => zlato.addColorStop(s, c));
+  const bg = x.createLinearGradient(0, 0, 0, 1640); ['#0a1036cc','#251752b8','#10285ab8','#3a1650b8','#080c28d0'].forEach((c, i) => bg.addColorStop(i / 4, c));
+  x.fillStyle = bg; x.fillRect(0, 0, 400, 1640);
+  // odrazy ohňostrojů: roztřesené vodorovné čárky
+  for (let n = 0; n < 16; n++) { const cx = 40 + r() * 320, cy = 110 + n * 95, hue = r() * 360;
+    for (let i = 0; i < 90; i++) { const d = r(), w = 3 + r() * 16; x.fillStyle = `hsla(${hue},95%,72%,${(1 - d) * .45})`; x.fillRect(cx + (r() - .5) * 90 * (1 - d * .6) - w / 2, cy + d * 110, w, 1.3); } }
+  for (let y = 70; y < 1620; y += 9) for (let i = 0; i < 5; i++) { x.fillStyle = `rgba(190,215,255,${r() * .2})`; x.fillRect(r() * 380, y + r() * 6, 8 + r() * 34, 1); }
+  for (let i = 0; i < 450; i++) { x.fillStyle = `rgba(255,240,200,${.2 + r() * .7})`; x.beginPath(); x.arc(r() * 400, r() * 1640, r() < .97 ? r() : 2, 0, 7); x.fill(); }
+  // zlatá cesta po hladině
+  const cesta = (w, col, dash = []) => { x.strokeStyle = col; x.lineWidth = w; x.setLineDash(dash); x.lineCap = 'round'; x.beginPath(); x.moveTo(...P[0]);
+    for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i]; x.bezierCurveTo(a, b + (d - b) * .6, c, d - (d - b) * .6, c, d); } x.stroke(); x.setLineDash([]); };
+  cesta(18, '#f5c96a1c'); cesta(9, '#f5c96a33'); cesta(3, zlato); cesta(4, '#fff6cf', [1, 14]);
+  x.textAlign = 'center'; x.font = '400 36px "Great Vibes", cursive'; x.fillStyle = zlato; x.fillText('Království nás dvou', 200, 52);
+  x.strokeStyle = zlato; for (const [o, w] of [[6, 3], [12, 1]]) { x.lineWidth = w; x.strokeRect(o, o, 400 - o * 2, 1640 - o * 2); }
 }
 // medailon: noční obrázek místa s odrazem ve vodě
 function medailon(x, type, lit) {
@@ -752,9 +773,9 @@ function medailon(x, type, lit) {
 }
 const oblaka = document.createElement('canvas'); oblaka.width = 400; oblaka.height = 1640;
 { const x = oblaka.getContext('2d');
-  for (let i = 0; i < 180; i++) { const a = i * 137 % 360 + 20, b = 130 + i * 271 % 1450, g = x.createRadialGradient(a, b, 0, a, b, 45); g.addColorStop(0, '#fbf0cf55'); g.addColorStop(1, '#fbf0cf00'); x.fillStyle = g; x.fillRect(a - 45, b - 45, 90, 90); } }
+  for (let i = 0; i < 180; i++) { const a = i * 137 % 360 + 20, b = 130 + i * 271 % 1450, g = x.createRadialGradient(a, b, 0, a, b, 45); g.addColorStop(0, '#8d86c040'); g.addColorStop(1, '#8d86c000'); x.fillStyle = g; x.fillRect(a - 45, b - 45, 90, 90); } }
 function fog(x, fresh, k) {
-  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 400, 1640); x.fillStyle = '#d9bd8144'; x.fillRect(24, 85, 352, 1425);
+  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 400, 1640); x.fillStyle = '#05071866'; x.fillRect(20, 85, 360, 1535);
   x.drawImage(oblaka, 0, 0);
   x.globalCompositeOperation = 'destination-out';
   P.forEach(([a, b], i) => {
@@ -764,15 +785,7 @@ function fog(x, fresh, k) {
   });
   x.globalCompositeOperation = 'source-over';
 }
-add(document.head, 'style', `
-.paper.lux .mapa{box-shadow:0 0 0 2px #5a3812,0 20px 44px #000d;border-radius:4px}
-.paper.lux .mapa .pin,.paper.lux .mapa .pin.got{border:3px solid #6b4417;background:#f3e2b8;box-shadow:0 0 0 2px #f3e2b8,0 0 0 4px #6b4417,0 6px 10px #3a1f0888}
-.paper.lux .mapa .pin.got{border-color:#8a1f36;box-shadow:0 0 0 2px #f7e3a1,0 0 0 5px #8a1f36,0 6px 12px #3a1f0888}
-.paper.lux .mapa .pin canvas{filter:sepia(.6) saturate(1.15) brightness(1.08)}.paper.lux .mapa .pin.got canvas{filter:sepia(.25)}
-.paper.lux .tag,.paper.lux .tag.got{color:#3f2410;background:linear-gradient(160deg,#fff6dc,#ecd39c);border:1px solid #7a5223;outline:1px solid #7a522366;outline-offset:-4px;border-radius:3px 14px;box-shadow:0 5px 10px #3a1f0866}
-.paper.lux .tag.got{background:linear-gradient(160deg,#ffeec0,#e5bd6a)}
-.paper.lux .tag b{color:#6e1a2c}
-`);
+add(document.head, 'style', `@media(max-width:700px){.paper .play{display:flex;flex-direction:column;align-items:center;gap:14px}.paper .play canvas.game{width:min(100%,56vh)!important;height:auto!important;flex:none}.paper .play .pol{width:min(200px,55%);flex:none}}`);
 let seen = [];
 function map() {
   if (!unfolded) return crumple();
