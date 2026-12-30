@@ -545,6 +545,7 @@ function map() {
     const tag = add(mapa, 'div', '', got ? 'tag got' : 'tag'); tag.style.left = i % 2 ? '5%' : '45%'; tag.style.top = top;
     add(tag, 'b', MISTA[i]); add(tag, 'div', name); add(tag, 'small', `${got ? '✓ objeveno · ' : ''}${(START.getHours() + i) % 24}:00`); const when = add(tag, 'div');
     pin.onclick = () => !got ? intro(i) : i === 11 ? envelope() : play(i);
+    tag.onclick = () => pin.click(); tag.style.cursor = 'pointer';
     waiting.push({ i, b:pin, when });
     if (!got && next === undefined) next = pin;
   });
