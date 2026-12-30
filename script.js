@@ -439,6 +439,28 @@ add(document.head, 'style', `
 .lux .nav button{font-size:.8rem;padding:7px 10px;margin:3px}
 .lux .tag{font-size:clamp(.55rem,2.5vw,.95rem);padding:5px 3px}.lux .tag b{font-size:.95em}
 `);
+add(document.head, 'style', `
+.paper.noc{width:min(820px,100%);padding:22px 12px}
+.paper.noc .play{flex-wrap:nowrap;align-items:center;justify-content:center;gap:12px}
+.play canvas.game{flex:1 1 0;min-width:0;width:auto;max-width:min(400px,60vh)}
+.play .pol{flex:0 0 clamp(96px,30%,260px);width:auto;padding:6px 6px 22px}
+.play:not(:has(canvas)) .pol{flex-basis:min(300px,80%)}
+.play .pol p{font-size:clamp(.75rem,3vw,1.1rem);margin:4px 0 -14px}.play .win{font-size:.75rem}
+.paper>.list:not(.env):not(.mapa){animation:list 1.1s ease both}
+.obalka{width:min(420px,88vw);aspect-ratio:3/2;container-type:inline-size;font-size:16px}
+.predek,.zada{border-radius:8px;background:linear-gradient(135deg,#fffaf0,#f0e0bc 55%,#dcc28c);box-shadow:0 0 0 1px #b8862f,0 0 30px #ffd58a66,0 22px 40px #000b}
+.predek{border:7px solid transparent;background:linear-gradient(135deg,#fffaf0,#efdfba) padding-box,repeating-linear-gradient(45deg,#8a1f36 0 12px,#f7e9c4 12px 20px,#c89b3c 20px 32px,#f7e9c4 32px 40px) border-box}
+.odesilatel{left:4cqw;top:3cqw;font-size:4.6cqw;color:#6b4a2a}
+.adresa{left:30cqw;top:28cqw;font:400 7cqw/1.15 'Great Vibes',cursive;border-bottom:1px solid #8a641488;padding:0 4cqw 1cqw 0;color:#3a1830}
+.znamka{right:4cqw;top:4cqw;width:14cqw;height:17cqw;white-space:pre;text-align:center;line-height:1.1;font:700 4.2cqw Cinzel,serif;color:#fbe7b0;background:radial-gradient(circle,#b23349,#640a1a);border:3px dotted #fff8e8;outline:2px solid #fff8e8;rotate:3deg}
+.razitko{right:15cqw;top:8cqw;width:19cqw;height:19cqw;font:700 2.8cqw/1.4 Cinzel,serif;text-align:center;color:#3a3560;border:3px double #3a356099;opacity:.75}
+.vlozka{position:absolute;inset:0;border-radius:8px;background:repeating-linear-gradient(45deg,#ffffff10 0 2px,#0000 2px 12px),linear-gradient(#4b0d24,#7a1f3d)}
+.karta{position:absolute;left:7%;right:7%;top:8%;height:76%;padding-top:6cqw;text-align:center;font:400 8cqw 'Great Vibes',cursive;color:#7a1f36;background:#fffdf6;border:1px solid #c9a24e;outline:1px solid #c9a24e;outline-offset:-6px;box-shadow:0 -4px 14px #0006;z-index:1;transition:transform 1.5s 1.6s cubic-bezier(.3,.8,.3,1)}
+.kapsa{position:absolute;inset:0;z-index:2;border-radius:8px;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);background:linear-gradient(32deg,#0000 49.6%,#a9813f66 50%,#0000 50.6%),linear-gradient(-32deg,#0000 49.6%,#a9813f66 50%,#0000 50.6%),linear-gradient(#fbf0d4,#e3cb97)}
+.klopa{inset:0 0 38% 0;z-index:3;background:linear-gradient(#e6cf9b,#fbf1d8);filter:drop-shadow(0 3px 2px #0005);transition:transform 1.3s .5s,z-index 0s 1.2s}
+.pecet{z-index:4;width:17cqw;height:17cqw;left:calc(50% - 8.5cqw);top:calc(62% - 9cqw);font:700 4.6cqw Cinzel,serif;border-radius:44% 56% 48% 52%/52% 46% 54% 48%;box-shadow:0 0 0 1.2cqw #8c1326,inset 0 0 0 1cqw #0003,0 6px 10px #0008}
+.otevrena .klopa{z-index:0}.otevrena .karta{transform:translateY(-62%)}
+`);
 const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; paper.className = 'paper'; ov.querySelectorAll('.kolem,.zvetseni').forEach(e => e.remove()); add(paper, 'h2', t); };
 let unfolded = false, sky = [];
 function crumple() {
@@ -449,26 +471,33 @@ function crumple() {
   // obrázek na papíru
   const tex = document.createElement('canvas'); tex.width = 480; tex.height = 640;
   const q = tex.getContext('2d');
-  q.fillStyle = '#ead3a0'; q.fillRect(0, 0, 480, 640);
-  for (let i = 0; i < 2500; i++) { q.fillStyle = `rgba(110,70,30,${rnd(0, .14)})`; q.fillRect(rnd(0, 480), rnd(0, 640), 2, 2); }
-  q.strokeStyle = '#6b4417'; q.lineWidth = 3; q.strokeRect(38, 38, 404, 564);
-  q.fillStyle = '#6e1a2c'; q.textAlign = 'center'; q.font = '700 27px Cinzel, serif';
-  q.fillText('Království nás dvou', 240, 90); q.font = 'italic 24px serif'; q.fillText('tajná mapa pro Josífka', 240, 125);
-  q.setLineDash([14, 12]); q.lineWidth = 5; q.beginPath(); q.moveTo(100, 180); q.bezierCurveTo(500, 260, -40, 430, 360, 540); q.stroke();
-  q.font = '46px serif'; q.fillText('♥', 100, 180); q.fillText('✕', 370, 560); q.fillText('🏰', 340, 270); q.fillText('🌲', 120, 450);
+  const pg = q.createRadialGradient(240, 320, 60, 240, 320, 420); pg.addColorStop(0, '#fbeec4'); pg.addColorStop(.65, '#e6c98b'); pg.addColorStop(1, '#9c6b2e');
+  q.fillStyle = pg; q.fillRect(0, 0, 480, 640);
+  for (let i = 0; i < 1800; i++) { q.strokeStyle = `rgba(110,70,30,${rnd(.04, .18)})`; q.lineWidth = .7; const a = rnd(0, 480), b = rnd(0, 640); q.beginPath(); q.moveTo(a, b); q.lineTo(a + rnd(-7, 7), b + rnd(-7, 7)); q.stroke(); }
+  for (let i = 0; i < 14; i++) { const a = rnd(0, 480), b = rnd(0, 640), R = rnd(20, 70), g = q.createRadialGradient(a, b, 0, a, b, R); g.addColorStop(0, '#8a5a1e22'); g.addColorStop(.9, '#8a5a1e18'); g.addColorStop(1, '#8a5a1e00'); q.fillStyle = g; q.fillRect(a - R, b - R, R * 2, R * 2); }
+  q.strokeStyle = '#5a3812'; for (const [o, w] of [[34, 4], [42, 1], [46, 1]]) { q.lineWidth = w; q.strokeRect(o, o, 480 - o * 2, 640 - o * 2); }
+  q.textAlign = 'center'; q.fillStyle = '#6e1a2c'; q.font = '400 46px "Great Vibes", cursive'; q.fillText('Království nás dvou', 240, 100);
+  q.font = 'italic 600 20px "Cormorant Garamond", serif'; q.fillText('tajná mapa pro Josífka', 240, 130);
+  const cesta = [[110,185],[340,235],[150,310],[345,385],[125,455],[355,535]];
+  q.setLineDash([3, 11]); q.lineCap = 'round'; q.lineWidth = 6; q.strokeStyle = '#8a1f36'; q.beginPath(); q.moveTo(...cesta[0]);
+  for (let i = 1; i < cesta.length; i++) { const [a, b] = cesta[i - 1], [d, e] = cesta[i]; q.bezierCurveTo(a, b + 55, d, e - 55, d, e); } q.stroke(); q.setLineDash([]);
+  cesta.forEach(([a, b], i) => { q.fillStyle = '#fff3cf'; q.beginPath(); q.arc(a, b, 27, 0, 7); q.fill(); q.lineWidth = 3; q.strokeStyle = '#8a6414'; q.stroke(); q.font = '28px serif'; q.fillStyle = '#6e1a2c'; q.fillText(['🗼','🏠','🌳','🏰','⛲','❤️'][i], a, b + 10);
+    q.font = 'italic 600 15px "Cormorant Garamond", serif'; q.fillText(['Hvězdná věž','Chaloupka','Strom přání','Hrad srdcí','Studánka','Cíl: moje srdce'][i], a, b + 45); });
+  q.save(); q.translate(95, 550); q.strokeStyle = '#5a3812'; q.lineWidth = 1.5; q.beginPath(); q.arc(0, 0, 28, 0, 7); q.stroke();
+  for (let i = 0; i < 8; i++) { q.fillStyle = i % 2 ? '#a9813f' : '#6e1a2c'; q.beginPath(); q.moveTo(0, i % 2 ? -22 : -36); q.lineTo(5, -5); q.lineTo(0, 0); q.lineTo(-5, -5); q.fill(); q.rotate(Math.PI / 4); } q.restore();
 
-  const W = 6, H = 8, V = [];
+  const W = 8, H = 11, V = [];
   for (let j = 0; j <= H; j++) for (let i = 0; i <= W; i++) {
     const f = [20 + i * 440 / W, 20 + j * 600 / H], dx = (f[0] - 240) / 220, dy = (f[1] - 320) / 300;
     const edge = !i || !j || i === W || j === H;
-    const a = Math.atan2(dy, dx) + (edge ? rnd(-.25, .25) : rnd(-1, 1));
-    const r = 140 * (edge ? rnd(.8, 1.05) : Math.max(Math.abs(dx), Math.abs(dy)) * rnd(.35, 1.15));
-    V.push({ f, c:[240 + Math.cos(a) * r, 320 + Math.sin(a) * r], w:[rnd(-28, 28), rnd(-28, 28)] });
+    const a = Math.atan2(dy, dx) + Math.sin(f[0] / 70 + f[1] / 95) * .7 + rnd(-.3, .3);
+    const r = 150 * (edge ? rnd(.82, 1.02) : Math.max(Math.abs(dx), Math.abs(dy)) * rnd(.55, 1.05));
+    V.push({ f, c:[240 + Math.cos(a) * r, 320 + Math.sin(a) * r], w:[rnd(-18, 18), rnd(-18, 18)], h:rnd(-1, 1) });
   }
   const T = [];
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const a = j * (W + 1) + i, b = a + 1, d = a + W + 1, e = d + 1;
-    for (const v of (i + j) % 2 ? [[a, b, d], [b, e, d]] : [[a, b, e], [a, e, d]]) T.push({ v, light:rnd(-1, 1), z:Math.random() });
+    for (const v of (i + j) % 2 ? [[a, b, d], [b, e, d]] : [[a, b, e], [a, e, d]]) { const [p, o, u] = v.map(k => V[k].h); T.push({ v, light:Math.max(-1, Math.min(1, (o - p) * .7 + (u - p) * .5)), z:Math.random() }); }
   }
   T.sort((a, b) => a.z - b.z);
 
@@ -486,12 +515,15 @@ function crumple() {
       const [a, cc, e] = map1(0), [b, dd, f] = map1(1);
       x.transform(a, b, cc, dd, e, f);
       x.drawImage(tex, 0, 0);
-      const l = light * (.1 + t * .5);
+      const l = light * (.07 + t * .5);
       x.fillStyle = l > 0 ? `rgba(255,250,230,${l * .8})` : `rgba(70,40,10,${-l})`;
       x.fillRect(0, 0, 480, 640);
       x.restore();
     }
-    ball.style.transform = `scale(${1 - t * .25}) rotate(${t * -18}deg)`;
+    x.globalCompositeOperation = 'source-atop';
+    const kg = x.createRadialGradient(190, 250, 20, 240, 320, 230); kg.addColorStop(0, `rgba(255,248,220,${t * .25})`); kg.addColorStop(1, `rgba(50,25,5,${t * .65})`);
+    x.fillStyle = kg; x.fillRect(0, 0, 480, 640); x.globalCompositeOperation = 'source-over';
+    ball.style.transform = `scale(${1 - t * .2}) rotate(${t * -18}deg)`;
   };
   const stupne = [1, .72, .46, .22, 0];
   let step = 0, busy = false;
@@ -646,11 +678,12 @@ function envelope() {
   const hint = add(paper, 'p', 'Chyť ho! Klepni na obálku.');
   const env = add(ov, 'div', '', 'obalka');
   env.tabIndex = 0; env.setAttribute('role', 'button'); env.setAttribute('aria-label', 'Dopis');
-  const zada = add(env, 'div', '', 'zada'); add(zada, 'div', '', 'klopa'); add(zada, 'span', 'J', 'pecet');
+  const zada = add(env, 'div', '', 'zada');
+  add(zada, 'div', '', 'vlozka'); add(zada, 'div', 'Pro tebe, lásko ♥', 'karta'); add(zada, 'div', '', 'kapsa'); add(zada, 'div', '', 'klopa'); add(zada, 'span', 'J♥J', 'pecet');
   const predek = add(env, 'div', '', 'predek');
-  add(predek, 'div', 'Josífkovi\ndo vlastních rukou ♥', 'adresa');
   add(predek, 'div', 'S láskou\nJituš', 'odesilatel');
-  add(predek, 'div', '💌', 'znamka'); add(predek, 'div', '31. 12.\n2026', 'razitko');
+  add(predek, 'div', 'Pro\nJosífka\ndo vlastních rukou', 'adresa');
+  add(predek, 'div', '♥\n2026', 'znamka'); add(predek, 'div', 'SILVESTR\n31. 12.', 'razitko');
 
   let chyceno = false, t0, s = 0, last;
   const alive = () => env.isConnected && hint.isConnected && ov.classList.contains('on');
@@ -661,7 +694,7 @@ function envelope() {
     const sec = (now - t0) / 1000;
     s += dt / 1000 * (sec > 20 ? .5 : 1); // po chvíli zpomalí, aby šel chytit
     const prilet = Math.max(0, 1 - sec / 4) ** 2;
-    const X = innerWidth / 2 + Math.sin(s * .6) * Math.max(0, innerWidth / 2 - 100) - prilet * innerWidth;
+    const X = innerWidth / 2 + Math.sin(s * .6) * Math.max(0, innerWidth / 2 - env.offsetWidth / 2 - 14) - prilet * innerWidth;
     const Y = innerHeight / 2 + Math.sin(s * .95 + 1) * innerHeight * .28;
     env.style.transform = `translate(${X}px,${Y}px) translate(-50%,-50%) rotate(${Math.sin(s * 1.7) * 12}deg)`;
     requestAnimationFrame(let_);
@@ -671,7 +704,7 @@ function envelope() {
   const chyt = () => {
     if (chyceno) return otevri();
     chyceno = true; env.classList.add('chycena'); hint.textContent = 'Máš ho!';
-    env.style.transform = `translate(${innerWidth / 2}px,${innerHeight / 2}px) translate(-50%,-50%) scale(1.15)`;
+    env.style.transform = `translate(${innerWidth / 2}px,${innerHeight / 2}px) translate(-50%,-50%) scale(1.04)`;
     burst(innerWidth / 2, innerHeight / 3);
     setTimeout(() => { if (alive()) { env.classList.add('otocena'); hint.textContent = 'Rozlom pečeť'; } }, 1800);
   };
@@ -679,8 +712,8 @@ function envelope() {
   const otevri = () => {
     if (otevira || !env.classList.contains('otocena')) return;
     otevira = true; env.classList.add('otevrena'); hint.textContent = '';
-    setTimeout(() => env.classList.add('pryc'), 1900);
-    setTimeout(() => { if (!alive()) return env.remove(); env.remove(); dopis(); }, 3100);
+    setTimeout(() => env.classList.add('pryc'), 3000);
+    setTimeout(() => { if (!alive()) return env.remove(); env.remove(); dopis(); }, 4100);
   };
   env.onpointerdown = chyt;
   env.onkeydown = e => { if (e.key === 'Enter') chyt(); };
@@ -701,7 +734,7 @@ function dopis() {
   let n = 0;
   const ukaz = () => {
     const [nadpis, txt, fotky] = DOPIS[n], posledni = n === DOPIS.length - 1;
-    list.innerHTML = ''; list.style.animation = 'none'; void list.offsetWidth; list.style.animation = '';
+    list.innerHTML = '';
     const hlava = add(list, 'header');
     add(hlava, 'div', 'J ♥ J', 'monogram'); add(hlava, 'div', 'Na Silvestra 2026', 'datum');
     add(list, 'h3', nadpis); add(list, 'div', '❦', 'ozdoba');
@@ -721,7 +754,18 @@ function dopis() {
     add(list, 'footer', `${n + 1} / ${DOPIS.length}`);
     zpet.disabled = !n; dal.disabled = posledni; ov.scrollTop = 0;
   };
-  zpet.onclick = () => { n--; ukaz(); }; dal.onclick = () => { n++; ukaz(); };
+  let toci = false;
+  const otoc = async smer => {
+    if (toci) return; toci = true;
+    list.style.minHeight = list.offsetHeight + 'px';
+    const ven = list.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:`translateX(${-smer * 40}px) rotate(${-smer * 2}deg)` }], { duration:450, easing:'ease-in', fill:'forwards' });
+    await ven.finished; n += smer; ukaz(); ven.cancel();
+    list.style.minHeight = '';
+    await list.animate([{ opacity:0, transform:`translateX(${smer * 40}px) rotate(${smer * 2}deg)` }, { opacity:1, transform:'none' }], { duration:700, easing:'cubic-bezier(.2,.7,.2,1)' }).finished;
+    toci = false;
+  };
+  for (const [, , fotky] of DOPIS) for (const num of fotky) new Image().src = `fotky/${num}.jpg`;
+  zpet.onclick = () => otoc(-1); dal.onclick = () => otoc(1);
   ukaz();
 }
 function play(i) {
