@@ -869,7 +869,9 @@ function vyber() {
   };
   add(paper, 'button', 'Smazat všechen postup').onclick = () => {
     if (!confirm('Opravdu smazat všechny splněné mise i postup v závěru?')) return;
-    uloz([]); zaverNastav(0); unfolded = false; map();
+    uloz([]); zaverNastav(0); unfolded = false; zacali = false; btn.hidden = true;   // vrátí i zmačkanou mapu
+    try { localStorage.removeItem('rozbaleno3'); localStorage.removeItem('zacali3'); } catch {}
+    map();
   };
   add(paper, 'button', 'Zpět na mapu').onclick = map;
 }
