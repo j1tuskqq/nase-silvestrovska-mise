@@ -47,7 +47,7 @@
       if (krok >= 3) return;
       b.dataset.k = ++krok; const r = b.getBoundingClientRect(); trpyt(r.left + r.width / 2, r.top + r.height / 2, 30);
       if (krok < 3) return;
-      b.textContent = 'Náš příběh začal 25. 8. 2026…'; rada.textContent = 'Jdeme na časovou osu našich vzpomínek ✨';
+      b.textContent = 'Náš příběh začal 25. 8. 2026…\n\nJdeme na časovou osu našich vzpomínek ✨'; rada.textContent = '';
       stav.zacato = true; uloz(); za(3500, () => plynule(osa));
     };
   }
