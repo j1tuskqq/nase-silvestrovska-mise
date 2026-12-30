@@ -740,24 +740,20 @@ function building(x, type, lit) {
 }
 function landscape(x) {
   let z = 7; const r = () => (z = z * 16807 % 2147483647) / 2147483647;
-  const bg = x.createRadialGradient(200, 820, 50, 200, 820, 900); bg.addColorStop(0, '#f4e3b6'); bg.addColorStop(1, '#c99c5c'); x.fillStyle = bg; x.fillRect(0, 0, 400, 1640);
-  for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(110,70,30,${r() * .12})`; x.fillRect(r() * 400, r() * 1640, 1 + r() * 2, 1 + r() * 2); }
-  const line = (pts, w, col, dash = []) => { x.strokeStyle = col; x.lineWidth = w; x.setLineDash(dash); x.lineCap = 'round'; x.beginPath(); x.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i]; x.bezierCurveTo(a, b + (d - b) * .6, c, d - (d - b) * .6, c, d); } x.stroke(); x.setLineDash([]); };
-  for (const y of [310, 835, 1365]) { for (const [w, col] of [[20,'#5d7f8c'],[16,'#9cc0c2'],[2,'#e8f2e8']]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); for (let a = -10; a <= 410; a += 10) x.lineTo(a, y + Math.sin(a / 45 + y) * 20 + (a - 200) * .12); x.stroke(); } }
-  line(P, 9, '#8a5a2e88'); line(P, 3, '#fff0c8', [8, 9]);
-  const things = [];
-  for (let i = 0; i < 520; i++) { const a = 14 + r() * 372, b = 30 + r() * 1590; if (P.some(([c, d]) => Math.hypot(a - c, b - d) < 58) || [310, 835, 1365].some(y => Math.abs(b - y - Math.sin(a / 45 + y) * 20 - (a - 200) * .12) < 24)) continue; things.push([a, b, Math.floor(b / 260) % 3 === 1 ? r() < .25 : r() < .06, .7 + r() * .6]); }
-  things.sort((a, b) => a[1] - b[1]);
-  x.lineWidth = 1; x.strokeStyle = INK;
-  for (const [a, b, hill, s] of things) {
-    if (hill) { poly(x, [[a-26*s,b+12],[a-4,b-30*s],[a+5,b-16*s],[a+12,b-23*s],[a+28*s,b+12]], '#c4a171'); poly(x, [[a-4,b-30*s],[a+3,b-18*s],[a-2,b-20*s],[a-8,b-16*s],[a-11,b-18*s]], '#fbf3dd'); for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(a + 4 + k * 4, b - 12 + k * 5); x.lineTo(a + k * 4, b + 8); x.stroke(); } }
-    else { x.beginPath(); x.moveTo(a, b + 8 * s); x.lineTo(a, b + 13 * s); x.stroke(); poly(x, [[a,b-13*s],[a+7*s,b+1],[a+4*s,b],[a+9*s,b+9*s],[a-9*s,b+9*s],[a-4*s,b],[a-7*s,b+1]], r() < .5 ? '#7d8a4e' : '#65774a'); }
-  }
-  x.fillStyle = '#6e1a2c'; x.textAlign = 'center'; x.font = 'italic 700 15px "Cormorant Garamond", serif';
-  [['Les tajemství',300,200],['Řeka vzpomínek',110,345],['Údolí prskavek',105,590],['Hory slibů',300,720],['Jezerní kraj',290,990],['Luka polibků',105,1250],['Konec cesty… a začátek',200,1615]].forEach(([t, a, b]) => x.fillText(t, a, b));
-  x.save(); x.translate(200, 45); x.strokeStyle = INK; box(x, -130, -22, 260, 40, '#f6e3b0'); x.fillStyle = '#6e1a2c'; x.font = '700 19px Cinzel, serif'; x.fillText('Království nás dvou', 0, 5); x.restore();
-  x.save(); x.translate(345, 1555); poly(x, [[0,-36],[7,-7],[36,0],[7,7],[0,36],[-7,7],[-36,0],[-7,-7]], '#9c3b35'); x.restore();
-  x.strokeStyle = '#6b4417'; x.lineWidth = 3; x.strokeRect(8, 8, 384, 1624); x.lineWidth = 1; x.strokeRect(14, 14, 372, 1612);
+  const zlato = x.createLinearGradient(0, 0, 400, 300); [['#8c6a24',0],['#f7e3a1',.3],['#c89b3c',.55],['#fff1bd',.75],['#9a7428',1]].forEach(([c, s]) => zlato.addColorStop(s, c));
+  const bg = x.createLinearGradient(0, 0, 0, 1640); ['#0a1036cc','#251752b8','#10285ab8','#3a1650b8','#080c28d0'].forEach((c, i) => bg.addColorStop(i / 4, c));
+  x.fillStyle = bg; x.fillRect(0, 0, 400, 1640);
+  // odrazy ohňostrojů: roztřesené vodorovné čárky
+  for (let n = 0; n < 16; n++) { const cx = 40 + r() * 320, cy = 110 + n * 95, hue = r() * 360;
+    for (let i = 0; i < 90; i++) { const d = r(), w = 3 + r() * 16; x.fillStyle = `hsla(${hue},95%,72%,${(1 - d) * .45})`; x.fillRect(cx + (r() - .5) * 90 * (1 - d * .6) - w / 2, cy + d * 110, w, 1.3); } }
+  for (let y = 70; y < 1620; y += 9) for (let i = 0; i < 5; i++) { x.fillStyle = `rgba(190,215,255,${r() * .2})`; x.fillRect(r() * 380, y + r() * 6, 8 + r() * 34, 1); }
+  for (let i = 0; i < 450; i++) { x.fillStyle = `rgba(255,240,200,${.2 + r() * .7})`; x.beginPath(); x.arc(r() * 400, r() * 1640, r() < .97 ? r() : 2, 0, 7); x.fill(); }
+  // zlatá cesta po hladině
+  const cesta = (w, col, dash = []) => { x.strokeStyle = col; x.lineWidth = w; x.setLineDash(dash); x.lineCap = 'round'; x.beginPath(); x.moveTo(...P[0]);
+    for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i]; x.bezierCurveTo(a, b + (d - b) * .6, c, d - (d - b) * .6, c, d); } x.stroke(); x.setLineDash([]); };
+  cesta(18, '#f5c96a1c'); cesta(9, '#f5c96a33'); cesta(3, zlato); cesta(4, '#fff6cf', [1, 14]);
+  x.textAlign = 'center'; x.font = '400 36px "Great Vibes", cursive'; x.fillStyle = zlato; x.fillText('Království nás dvou', 200, 52);
+  x.strokeStyle = zlato; for (const [o, w] of [[6, 3], [12, 1]]) { x.lineWidth = w; x.strokeRect(o, o, 400 - o * 2, 1640 - o * 2); }
 }
 // medailon: noční obrázek místa s odrazem ve vodě
 function medailon(x, type, lit) {
@@ -1043,12 +1039,6 @@ add(document.head, 'style', `
 }`);
 // fotka u hry má od hracího pole odstup, aby se nepřekrývaly
 add(document.head, 'style', `.ov .paper .play{gap:48px}.ov .paper .play .pol{margin:14px auto 8px;flex-shrink:0}`);
-// rozbalená mapa na starém pergamenu
-add(document.head, 'style', `.ov .paper .mapa{background:#e8d09c;border:6px double #8a6414;box-shadow:0 18px 40px #000c}
-.ov .paper .mapa .tag{background:linear-gradient(#fff8e4,#f1dba8);color:#4a2c14;border:1px solid #7a5223;outline:1px solid #7a522377;box-shadow:0 4px 8px #3a1f0866;text-shadow:none}
-.ov .paper .mapa .tag b{color:#6e1a2c}.ov .paper .mapa .tag div,.ov .paper .mapa .tag small{color:#4a2c14}
-.ov .paper .mapa .tag.got{background:linear-gradient(#fff3c4,#e8c56a)}
-.ov .paper .mapa>:not(canvas):not(.pin):not(.tag){display:none}`);
 const close = () => { cancelAnimationFrame(raf); ov.classList.remove('on'); };
 const open = () => { map(); ov.classList.add('on'); };
 const btn = add(document.body, 'button', 'Mapa (M)'); btn.id = 'mapBtn'; btn.onclick = open;
