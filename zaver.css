@@ -1,0 +1,121 @@
+#zv{position:fixed;inset:0;z-index:100;overflow:hidden;color:#fff1d0;font-family:'Cormorant Garamond',serif;text-align:center;
+  background:radial-gradient(ellipse at 50% 15%,#182a66 0,#0a1440 40%,#050a26 70%,#020412 100%);animation:z-portal 2.2s cubic-bezier(.6,0,.2,1) both}
+@keyframes z-portal{from{clip-path:circle(0 at 50% 50%);filter:brightness(3)}to{clip-path:circle(142% at 50% 50%);filter:none}}
+#zv canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#zv .z-zem{opacity:0;transition:opacity 3s}
+#zv.z-show .z-zem,#zv.z-final .z-zem{opacity:1}
+#zv .z-scena{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;transition:opacity .8s}
+#zv .z-scena.z-pryc{opacity:0;pointer-events:none}
+#zv .z-obsah{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vh,16px);padding:16px 0}
+#zv .z-obsah>*{flex:none;animation:z-nahoru 1.2s ease backwards}
+@keyframes z-nahoru{from{opacity:0;transform:translateY(24px)}}
+#zv h2{font:400 clamp(2rem,min(9vw,8vh),3.8rem)/1.2 'Great Vibes',cursive;color:#ffe6ad;text-shadow:0 0 12px #f5b45a,0 0 40px #d9902f;padding:0 14px}
+#zv p{margin:0;padding:0 16px;max-width:36ch;font-style:italic;font-size:clamp(1rem,2.5vh,1.3rem);color:#f3e3bd}
+#zv .z-btn{font:700 .98rem 'Cinzel',serif;padding:12px 26px;border-radius:40px;border:1px solid #ffe9b8;cursor:pointer;color:#2a1600;
+  background:linear-gradient(110deg,#d79d3f,#ffefbd 45%,#d79d3f 75%);box-shadow:0 0 22px #f5b45a77,0 8px 18px #0008;transition:transform .2s}
+#zv .z-btn:hover{transform:translateY(-2px) scale(1.03)}
+#zv .z-btn.z-tichy{background:#0b1238cc;color:#ffe6ad;border-color:#d9b45a;box-shadow:0 6px 14px #0007}
+#zv button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#zv .z-tlacitka{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0 12px}
+#zv .z-ozdoba{color:#e9c478;letter-spacing:.6em;font-size:.9rem}
+
+/* ---------- časová osa ---------- */
+#zv .z-osaobal{position:relative;width:100%}
+#zv .z-osa{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:6px max(20px,calc(50% - 130px)) 18px;scrollbar-width:thin;scrollbar-color:#d9b45a55 transparent}
+#zv .z-bod{position:relative;flex:none;width:clamp(230px,27vw,280px);padding:0 14px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center}
+#zv .z-cara{position:absolute;top:16px;left:0;width:100%;height:2px;background:linear-gradient(90deg,#d9a43c,#fff5c4,#d9a43c);box-shadow:0 0 12px 1px #ffd468aa;transform:scaleX(0);transform-origin:left;transition:transform .7s linear}
+#zv .z-bod.z-vidim .z-cara{transform:scaleX(1)}
+#zv .z-uzel{position:relative;width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:17px;color:#5a3404;background:radial-gradient(circle at 35% 30%,#fffbe6,#f0c563 55%,#a8721c);box-shadow:0 0 0 4px #0a1440,0 0 0 5px #d9b45a,0 0 22px #ffd468;transform:scale(0);transition:transform .6s .5s cubic-bezier(.3,1.8,.5,1)}
+#zv .z-bod.z-vidim .z-uzel{transform:none}
+#zv .z-telo-bodu{width:100%;display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(34px) scale(.92);transition:opacity 1s .8s,transform 1s .8s cubic-bezier(.2,.8,.3,1.2)}
+#zv .z-bod.z-vidim .z-telo-bodu{opacity:1;transform:none}
+#zv .z-datum{font:700 1.05rem 'Cinzel',serif;color:#ffd98a;margin-top:10px;min-height:1.4em}
+#zv .z-nazev{font:600 1.2rem/1.15 'Cormorant Garamond',serif;min-height:2.3em;display:grid;place-items:center}
+#zv .z-kartaf{flex:none;margin-top:8px;width:100%;height:clamp(210px,48vh,350px);perspective:1100px;border:0;background:none;padding:0;box-shadow:none;cursor:pointer;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+#zv .z-vnitrek{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.2,1.15)}
+#zv .z-kartaf:hover .z-vnitrek{transform:translateY(-4px)}
+#zv .z-kartaf.z-ot .z-vnitrek{transform:rotateY(180deg)}
+#zv .z-strana{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid #f0d089;box-shadow:0 0 0 4px #1b1446,0 0 0 5px #d9b45a88,0 14px 30px #000b}
+#zv .z-lic{background:#fffaf0;padding:8px 8px 0;color:#4a2038}
+#zv .z-okno{flex:1;min-height:0;position:relative;display:block;border-radius:9px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#5a3a78,#1a1446)}
+#zv .z-okno img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#zv .z-chybi{position:absolute;inset:0;display:grid;place-content:center;font-size:3rem;color:#ffd98a;text-shadow:0 0 20px #ff8fb0}
+#zv .z-chybi small{font-size:.75rem;color:#e9d9b8;text-shadow:none}
+#zv .z-popisek{display:block;padding:6px 2px;font:500 1.15rem/1.05 'Caveat',cursive}
+#zv .z-rub{transform:rotateY(180deg);background:radial-gradient(circle at 50% 0,#fffaec,#f1dcae 75%,#d9b56f);color:#4f132c;padding:12px 12px;justify-content:safe center;gap:8px;overflow-y:auto}
+#zv .z-rubnadpis{font:400 1.7rem 'Great Vibes',cursive;color:#8a1f36;display:block;line-height:1.1}
+#zv .z-duvod{display:block;font:600 1.02rem/1.2 'Cormorant Garamond',serif;border-top:1px solid #b8862f66;padding-top:6px}
+#zv .z-duvod:before{content:'♥ ';color:#b02a4c}
+#zv .z-kartaf.z-hotovo .z-strana{border-color:#fff3c0}
+#zv .z-sipka{position:absolute;top:50%;z-index:3;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid #e9c478;background:#0b1238dd;color:#ffe6ad;font-size:1.5rem;cursor:pointer;line-height:1}
+#zv .z-sipka.z-l{left:6px}#zv .z-sipka.z-p{right:6px}
+#zv .z-srdicka{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:1.25rem;color:#ffffff33}
+#zv .z-srdicka i{font-style:normal;transition:color .6s,text-shadow .6s,transform .6s}
+#zv .z-srdicka i.z-ma{color:#ff7da0;text-shadow:0 0 12px #ff5d8f;transform:scale(1.15)}
+
+/* ---------- truhla ---------- */
+#zv .z-bod.z-konec{width:clamp(250px,30vw,320px)}
+#zv .z-truhla{width:100%;border:0;background:none;box-shadow:none;padding:0;cursor:pointer;margin-top:14px}
+#zv .z-truhla svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 16px 18px #000c)}
+#zv .z-truhla .z-viko{transform-box:fill-box;transform-origin:50% 100%;transition:transform .8s ease-in,opacity .2s .7s}
+#zv .z-truhla .z-vikoopen{opacity:0;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .8s .75s cubic-bezier(.2,.9,.3,1.3),opacity .2s .7s}
+#zv .z-truhla .z-svetlo{opacity:0;transition:opacity 1.6s .7s}
+#zv .z-truhla .z-zamek{transform-box:fill-box;transform-origin:50% 0}
+#zv .z-truhla.z-odemcena svg{animation:z-zar 2.2s ease-in-out infinite}
+@keyframes z-zar{50%{filter:drop-shadow(0 0 28px #ffd468) drop-shadow(0 0 8px #fff1b8) brightness(1.18)}}
+#zv .z-truhla.z-odemykam .z-zamek{animation:z-spadni 1.8s ease-in forwards}
+@keyframes z-spadni{10%{transform:rotate(14deg)}20%{transform:rotate(-14deg)}30%{transform:rotate(10deg)}40%{transform:rotate(-6deg)}50%{transform:none;opacity:1}100%{transform:translateY(90px) rotate(50deg);opacity:0}}
+#zv .z-truhla.z-odemcena:not(.z-odemykam) .z-zamek{opacity:0}
+#zv .z-truhla.z-ne{animation:z-ne .45s}
+@keyframes z-ne{25%{transform:translateX(-9px) rotate(-2deg)}75%{transform:translateX(9px) rotate(2deg)}}
+#zv .z-truhla.z-otevrena .z-viko{transform:scaleY(.05);opacity:0}
+#zv .z-truhla.z-otevrena .z-vikoopen{opacity:1;transform:none}
+#zv .z-truhla.z-otevrena .z-svetlo{opacity:1}
+#zv .z-oznam{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;z-index:5;white-space:nowrap;animation:z-nahoru 1s both}
+
+/* ---------- letící svitek a dopis ---------- */
+#zv .z-svitek{position:absolute;left:0;top:0;z-index:8;width:150px;height:96px;border:0;background:none;box-shadow:none;padding:0;cursor:pointer;touch-action:none;filter:drop-shadow(0 0 18px #ffd468) drop-shadow(0 10px 12px #000a)}
+#zv .z-svitek svg{width:100%;height:100%;display:block}
+#zv .z-obsah h2,#zv .z-obsah .z-hlavicka-mala,#zv .z-srdicka{transition:opacity .8s}
+#zv.z-leti .z-obsah h2,#zv.z-leti .z-obsah .z-hlavicka-mala,#zv.z-leti .z-srdicka{opacity:0}
+#zv .z-napoveda{position:absolute;left:0;right:0;top:max(18px,6vh);z-index:7;font:400 clamp(1.8rem,7vw,2.8rem) 'Great Vibes',cursive;color:#ffe6ad;text-shadow:0 0 16px #000,0 0 18px #f5b45a;pointer-events:none}
+#zv .z-vrstva{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px;background:#02041299;transition:opacity .9s}
+#zv .z-pergamen{display:flex;flex-direction:column;width:min(640px,100%);min-height:0;flex:0 1 auto;height:100%;max-height:820px;transition:transform 1s cubic-bezier(.5,0,.3,1),opacity 1s}
+#zv .z-valec{flex:none;height:22px;margin:0 -2px;border-radius:12px;background:linear-gradient(#8a5a1e,#f6dfa6 35%,#c99b52 65%,#6e4312);box-shadow:0 5px 10px #0009;position:relative;z-index:1}
+#zv .z-text{flex:1;min-height:0;margin:-6px 10px;overflow-y:auto;padding:28px clamp(18px,6vw,52px) 36px;text-align:left;color:#2a1c4a;
+  background:radial-gradient(ellipse at 50% 30%,#fffaea,#f2dfb0 70%,#d3ad68);box-shadow:inset 18px 0 28px -18px #7a4a12,inset -18px 0 28px -18px #7a4a12,0 0 50px #ffd46866;font:500 1.45rem/1.45 'Caveat',cursive}
+#zv .z-pergamen{animation:z-rozbal 1.8s cubic-bezier(.3,.7,.2,1) both}
+@keyframes z-rozbal{from{max-height:44px;opacity:0;transform:scale(.3) rotate(-8deg)}30%{max-height:44px;opacity:1;transform:none}to{max-height:820px}}
+#zv .z-text h3{font:400 2.4rem/1.2 'Great Vibes',cursive;color:#8a1f36;text-align:center;margin:18px 0 8px}
+#zv .z-text div{margin:0 0 12px;white-space:pre-line}
+#zv .z-text .z-podpis{text-align:right;font-size:2.1rem;transform:rotate(-3deg)}
+#zv .z-text .z-fotky{display:flex;justify-content:center;gap:16px;margin:14px 0 20px}
+#zv .z-fotky img{width:40%;aspect-ratio:4/5;object-fit:cover;border:6px solid #fff;border-bottom-width:20px;box-shadow:0 6px 14px #0005;rotate:-4deg}
+#zv .z-fotky img+img{rotate:3deg}
+#zv .z-vrstva.z-pryc{opacity:0;pointer-events:none}
+#zv .z-vrstva.z-pryc .z-pergamen{transform:translateY(35vh) scale(.1) rotate(10deg);opacity:0}
+
+/* ---------- finále ---------- */
+#zv.z-final .z-obsah{justify-content:flex-start;padding:0 0 max(19vh,90px)}
+#zv .z-misto{width:100%;height:min(40vh,70vw);min-height:130px}
+#zv .z-napis{max-width:30ch;font:italic 600 clamp(1.15rem,min(5.4vw,3.6vh),1.9rem)/1.4 'Cormorant Garamond',serif;color:#fff3d6;text-shadow:0 0 6px #000,0 0 14px #000,0 0 24px #f5b45a99;padding:0 18px}
+#zv .z-napis span{animation:z-slovo 1.6s ease both}
+@keyframes z-slovo{from{opacity:0;filter:blur(8px)}}
+
+@media (max-height:520px){
+  #zv h2{font-size:1.7rem}
+  #zv .z-hlavicka-mala{display:none}
+  #zv .z-datum{margin-top:4px;font-size:.9rem}
+  #zv .z-nazev{font-size:1rem;min-height:1.3em}
+  #zv .z-bod{width:250px}
+  #zv .z-kartaf{height:calc(100vh - 190px);min-height:170px}
+  #zv .z-duvod{font-size:.9rem}
+  #zv .z-rubnadpis{display:none}
+  #zv .z-popisek{font-size:1rem}
+  #zv .z-truhla{max-width:220px;margin-top:4px}
+  #zv .z-obsah{gap:3px;padding:6px 0}
+  #zv.z-final .z-misto{height:44vh;min-height:110px}
+  #zv.z-final .z-obsah{padding-bottom:20px}
+}
+#zBtn{position:fixed;left:12px;bottom:12px;z-index:20;padding:10px 16px;border-radius:30px;font-size:.9rem}
+body:has(.ov.on) #zBtn,body:has(#zv) #zBtn,body:has(#zv) main,body:has(#zv) #mapBtn{visibility:hidden}
