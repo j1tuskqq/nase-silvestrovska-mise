@@ -236,9 +236,28 @@ add(document.head, 'style', `
 @keyframes polozit{from{opacity:0;transform:translateY(-35px) rotate(12deg) scale(1.25)}}
 .peceticka{width:64px;height:64px;margin:18px auto 0;border-radius:50%;display:grid;place-items:center;font-size:2.2rem;color:#f5c9c9;background:radial-gradient(circle at 35% 30%,#c23a4b,#640a1a);box-shadow:0 4px 9px #0007}
 `);
+add(document.head, 'style', `
+.lux .tag.foto-m{width:27%;padding:5px 5px 3px;background:#fffaf0;border:1px solid #d9b45a;outline:0;border-radius:4px;color:#4a2f17;box-shadow:0 8px 18px #000c;rotate:4deg;animation:polozit 1s backwards}
+.lux .tag.foto-m img,.lux .tag.foto-m span{display:block;width:100%;aspect-ratio:1;object-fit:cover}.foto-m span{display:grid!important;place-items:center;font-size:2rem;color:#a32c52;background:#f3dfae}
+.lux .tag.foto-m b{color:#6e1a2c;font:700 .62rem Cinzel,serif}.foto-m div,.foto-m small{display:none}
+canvas.game{border-radius:22px;border:3px solid #f3d58e;outline:1px solid #d9b45a;outline-offset:5px}
+.obalka.chycena.pryc{transition:opacity 1.1s,scale 1.1s;opacity:0;scale:1.5}
+.veta{animation:inkoust 1.6s ease both}
+.list section{cursor:default}
+.platky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.platky i{position:absolute;top:-30px;width:16px;height:20px;border-radius:80% 0 80% 50%;background:linear-gradient(135deg,#f2849b,#9b1c3c);animation:pad linear infinite}
+@keyframes pad{to{transform:translate(70px,110vh) rotate(540deg) rotateY(360deg)}}
+.srdce{position:relative;aspect-ratio:1;margin:24px 0 0}
+.srdce img{position:absolute;width:19%;aspect-ratio:1;object-fit:cover;translate:-50% -50%;border:3px solid #fff;box-shadow:0 4px 10px #0006;animation:polozit 1s both}
+.srdce div{position:absolute;inset:40% 0 auto;text-align:center;font:700 2.2rem Caveat,cursive;color:#8a1f36}
+`);
 // ----- kreslení -----
 const circle = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
-const text = (s, x = 160, y = 28) => { c.fillStyle = '#ffe2ad'; c.font = '600 17px Cinzel, serif'; c.textAlign = 'center'; c.fillText(s, x, y); };
+const text = (s, x = 160, y = 28) => {
+  c.save(); c.font = '600 14px Cinzel, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const w = c.measureText(s).width + 22; c.fillStyle = '#0b0f2ccc'; c.strokeStyle = '#d9b45a'; c.lineWidth = 1;
+  c.beginPath(); c.roundRect(x - w / 2, y - 14, w, 26, 13); c.fill(); c.stroke(); c.fillStyle = '#ffe9b0'; c.fillText(s, x, y); c.restore();
+};
 const heartPt = (t, s) => [16 * Math.sin(t) ** 3 * s, -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * s];
 function shape(type, x, y, s, col) {
   c.save(); c.translate(x, y); c.fillStyle = c.strokeStyle = col; c.lineWidth = s / 6; c.shadowColor = col; c.shadowBlur = 12; c.beginPath();
@@ -256,19 +275,33 @@ function shape(type, x, y, s, col) {
   if (type === 'lantern') { c.fillStyle = '#fff3b0'; c.shadowColor = '#ffd04d'; c.shadowBlur = 20; c.beginPath(); c.ellipse(0, s * .45, s * .18, s * .32, 0, 0, 7); c.fill(); }
   c.restore();
 }
-// noční krajina za každou hrou
-function scene(t) {
-  const bg = c.createLinearGradient(0, 0, 0, 360); bg.addColorStop(0, '#030720'); bg.addColorStop(.6, '#1d2158'); bg.addColorStop(1, '#6a3560');
-  c.fillStyle = bg; c.fillRect(0, 0, 320, 360);
-  for (let j = 0; j < 3; j++) { c.strokeStyle = ['#4fe3c122', '#9b7bff22', '#ff7ab822'][j]; c.lineWidth = 34; c.beginPath();
-    for (let x = 0; x <= 320; x += 16) c.lineTo(x, 70 + j * 35 + Math.sin(x / 55 + t / 1800 + j * 2) * 22); c.stroke(); }
-  for (let k = 0; k < 70; k++) { c.globalAlpha = .4 + .4 * Math.sin(t / 600 + k); circle(k * 97 % 320, k * 53 % 300, k % 9 ? .9 : 1.8, '#fff'); }
-  c.globalAlpha = 1;
-  c.save(); c.shadowColor = '#ffe9b8'; c.shadowBlur = 30; circle(278, 62, 17, '#fff1cc'); c.restore();
-  [['#171a44', 312, 20], ['#0b0d2a', 336, 13]].forEach(([col, y, h]) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, 360);
-    for (let x = 0; x <= 320; x += 10) c.lineTo(x, y + Math.sin(x / 40 + y) * h); c.lineTo(320, 360); c.fill(); });
-  for (let k = 0; k < 14; k++) circle(k * 71 % 320, 330 + k * 13 % 26, 1.4, '#ffd58a');
+// ----- noční obloha, ohňostroje a jejich odraz v řece -----
+function noc(x, W, H, t, rachejtle) {
+  const h = Math.round(H * .66), k = x.canvas.width / W;
+  const bg = x.createLinearGradient(0, 0, 0, h); [['#03061a',0],['#141a4a',.55],['#4a2a68',.85],['#a8567a',1]].forEach(([c, s]) => bg.addColorStop(s, c));
+  x.fillStyle = bg; x.fillRect(0, 0, W, h);
+  for (let i = 0; i < 110; i++) { x.globalAlpha = .45 + .4 * Math.sin(t / 700 + i * 7); x.fillStyle = '#fff'; x.fillRect((i * 97.3) % W, (i * 53.7) % (h * .9), i % 11 ? 1.2 : 2.4, i % 11 ? 1.2 : 2.4); }
+  x.globalAlpha = 1;
+  x.save(); x.shadowColor = '#ffe9b8'; x.shadowBlur = 35; x.fillStyle = '#fff3d2'; x.beginPath(); x.arc(W * .83, h * .2, Math.min(W, H) * .045, 0, 7); x.fill(); x.restore();
+  if (rachejtle.length < 4 && Math.random() < .02) rachejtle.push({ x:W * (.1 + Math.random() * .8), y:h * (.15 + Math.random() * .45), a:0, hue:Math.random() * 360 });
+  x.save(); x.globalCompositeOperation = 'lighter';
+  for (const f of rachejtle) {
+    f.a += .008;
+    if (f.a < .25) { const y = h - (h - f.y) * Math.sin(f.a * 2 * Math.PI); x.fillStyle = '#ffd58a'; x.fillRect(f.x, y, 2, 9); continue; }
+    const p = (f.a - .25) / .75, R = Math.min(W, H) * .2 * (1 - (1 - p) ** 3);
+    for (let i = 0; i < 48; i++) { const u = i * .2618, r = R * (i < 24 ? 1 : .6); x.fillStyle = `hsla(${f.hue + (i < 24 ? 0 : 50)},100%,72%,${1 - p})`; x.beginPath(); x.arc(f.x + Math.cos(u) * r, f.y + Math.sin(u) * r + p * p * 30, 2.2 * (1 - p) + .5, 0, 7); x.fill(); }
+  }
+  x.restore();
+  for (let i = rachejtle.length; i--;) if (rachejtle[i].a >= 1) rachejtle.splice(i, 1);
+  x.fillStyle = '#070a20'; x.beginPath(); x.moveTo(0, h); for (let a = 0; a <= W + 12; a += 12) x.lineTo(a, h - 9 - Math.abs(Math.sin(a * .031) * 9 + Math.sin(a * .11) * 4)); x.lineTo(W, h); x.fill();
+  x.fillStyle = '#0a1030'; x.fillRect(0, h, W, H - h);
+  x.globalAlpha = .65;
+  for (let y = 0; y < H - h; y += 3) { const sy = Math.max(0, h - 3 - y * 1.4); x.drawImage(x.canvas, 0, sy * k, W * k, 3 * k, Math.sin(y * .19 - t / 420) * (1 + y * .05), h + y, W, 3.5); }
+  x.globalAlpha = 1;
+  const v = x.createLinearGradient(0, h, 0, H); v.addColorStop(0, '#2a3a8022'); v.addColorStop(1, '#02041acc'); x.fillStyle = v; x.fillRect(0, h, W, H - h);
+  x.fillStyle = '#cfe0ff33'; for (let i = 0; i < 26; i++) x.fillRect((i * 83 + Math.sin(t / 900 + i) * 14) % W, h + 6 + (i * 37) % Math.max(1, H - h - 8), 14 + i % 4 * 8, 1);
 }
+function scene(t) { noc(c, 320, 360, t, sky); }
 const spark = (x, y, col = '#ffd58a', n = 20, v = 3) => { for (let i = 0; i < n; i++) parts.push({ x, y, vx:rnd(-v, v), vy:rnd(-v, v), a:1, col }); };
 
 // ----- hry (každá zvlášť) -----
@@ -313,7 +346,7 @@ function zamek(win) {
 }
 function pripitek(win) {
   let k = 0, n = 0, held, msg = 'Drž a nalij po rysku';
-  return { draw() { if (held) k = Math.min(1, k + .008); c.fillStyle = '#f4d475'; const h = k * 180; c.fillRect(110, 280 - h, 100, h);
+  return { draw() { if (held) k = Math.min(1, k + .008); const h = k * 180, g = c.createLinearGradient(110, 0, 210, 0); g.addColorStop(0, '#d99a2b'); g.addColorStop(.4, '#ffe9a0'); g.addColorStop(1, '#c8861f'); c.fillStyle = g; c.fillRect(110, 280 - h, 100, h); if (h > 4) { c.fillStyle = '#fff8e0'; c.fillRect(110, 280 - h, 100, 5); } c.fillStyle = '#dff1ff'; c.fillRect(156, 282, 8, 26); c.fillRect(130, 306, 60, 6); c.fillStyle = '#ffffff33'; c.fillRect(118, 98, 8, 170);
       for (let i = 0; i < 8 && k > .1; i++) circle(rnd(115,205), rnd(280 - h, 280), 2, '#fff8');
       c.strokeStyle = '#dff1ff'; c.lineWidth = 4; c.strokeRect(108, 90, 104, 192); c.fillStyle = '#ff7aa8'; c.fillRect(96, 135, 128, 3); text(msg); text(`${n}/3 skleniček`, 160, 330); },
     down() { if (n < 3) { held = 1; k = 0; } },
@@ -339,7 +372,7 @@ function pexeso(win) {
   const ic = ['heart','star','moon','bell','glass','clover'];
   const K = [...ic, ...ic].map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v], i) => ({ v, x:8 + i % 4 * 78, y:45 + (i / 4 | 0) * 103 }));
   let open = [], n = 0;
-  return { draw() { for (const k of K) { const up = k.found || open.includes(k); c.fillStyle = up ? '#24345f' : '#7a1f3d'; c.fillRect(k.x, k.y, 70, 94); c.strokeStyle = '#e9b86a'; c.lineWidth = 2; c.strokeRect(k.x + 4, k.y + 4, 62, 86); shape(up ? k.v : 'star', k.x + 35, k.y + 47, up ? 22 : 7, up ? '#ffd58a' : '#e9b86a'); } text('Najdi dvojice'); },
+  return { draw() { for (const k of K) { const up = k.found || open.includes(k); const g = c.createLinearGradient(k.x, k.y, k.x + 70, k.y + 94); g.addColorStop(0, up ? '#3a4a8c' : '#a32c52'); g.addColorStop(1, up ? '#141a3e' : '#4a0d28'); c.fillStyle = g; c.strokeStyle = '#f3d58e'; c.lineWidth = 2; c.beginPath(); c.roundRect(k.x, k.y, 70, 94, 10); c.fill(); c.stroke(); c.lineWidth = 1; c.beginPath(); c.roundRect(k.x + 5, k.y + 5, 60, 84, 7); c.stroke(); shape(up ? k.v : 'star', k.x + 35, k.y + 47, up ? 22 : 7, up ? '#ffd58a' : '#e9b86a'); } text('Najdi dvojice'); },
     down(p) { const k = K.find(k => p.x > k.x && p.x < k.x + 70 && p.y > k.y && p.y < k.y + 94); if (!k || k.found || open.length > 1 || open.includes(k)) return; open.push(k); if (open.length < 2) return;
       const [a, b] = open; if (a.v === b.v) { a.found = b.found = 1; open = []; if (++n === 6) win(); } else setTimeout(() => open = [], 800); } };
 }
@@ -374,6 +407,29 @@ const MISE = [['Pexeso pod hvězdami', pexeso], ['Lampiony štěstí', lampiony]
 let done = [], admin = false, raf = 0, waiting = [];
 try { done = JSON.parse(localStorage.getItem('mise2')) || []; } catch {}
 const ov = add(document.body, 'div', '', 'ov'), paper = add(ov, 'div', '', 'paper');
+const nebe = document.createElement('canvas'); nebe.className = 'nebe'; ov.prepend(nebe);
+const nx = nebe.getContext('2d'), salvy = [];
+const kresli = t => {
+  if (ov.classList.contains('on')) { if (nebe.width !== innerWidth || nebe.height !== innerHeight) { nebe.width = innerWidth; nebe.height = innerHeight; } noc(nx, nebe.width, nebe.height, t, salvy); }
+  requestAnimationFrame(kresli);
+};
+requestAnimationFrame(kresli);
+add(document.head, 'style', `
+.nebe{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.ov.on{animation:plynule .9s ease}@keyframes plynule{from{opacity:0}}
+.ov:before,.ov:after{opacity:.2}
+.paper.lux{background:linear-gradient(#0d123a99,#0a0c2666);backdrop-filter:blur(2px)}
+.lux .mapa{background:none}
+.paper.noc{background:linear-gradient(#1a1648b0,#0a0a2499);border:1px solid #f3d58e;backdrop-filter:blur(3px)}
+canvas.game{width:min(360px,100%,50vh);border-radius:22px}
+.lux .mapa .pin,.lux .mapa .pin.got{overflow:hidden}
+.list section{animation:vyplout 1.2s ease backwards}
+@keyframes vyplout{from{opacity:0;transform:translateY(30px)}}
+.veta{animation:inkoust 1.8s ease backwards}@keyframes inkoust{from{opacity:0;color:#c04468}}
+.platek{position:fixed;top:-30px;z-index:35;pointer-events:none;animation:padat linear forwards}
+@keyframes padat{to{transform:translate(60px,110vh) rotate(420deg)}}
+.dni{text-align:center;font-size:1.7rem;color:#7a1f36;margin-top:18px}
+`);
 const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; paper.className = 'paper'; add(paper, 'h2', t); };
 let unfolded = false, sky = [];
 function crumple() {
@@ -480,41 +536,35 @@ function building(x, type, lit) {
 }
 function landscape(x) {
   let z = 7; const r = () => (z = z * 16807 % 2147483647) / 2147483647;
-  const zlato = x.createLinearGradient(0, 0, 400, 300);
-  [['#8c6a24',0],['#f7e3a1',.3],['#c89b3c',.55],['#fff1bd',.75],['#9a7428',1]].forEach(([c, s]) => zlato.addColorStop(s, c));
-  const bg = x.createLinearGradient(0, 0, 400, 1640); ['#0b1438','#1a1446','#2a1040','#0a1030'].forEach((c, i) => bg.addColorStop(i / 3, c));
+  const zlato = x.createLinearGradient(0, 0, 400, 300); [['#8c6a24',0],['#f7e3a1',.3],['#c89b3c',.55],['#fff1bd',.75],['#9a7428',1]].forEach(([c, s]) => zlato.addColorStop(s, c));
+  const bg = x.createLinearGradient(0, 0, 0, 1640); ['#0a1036cc','#251752b8','#10285ab8','#3a1650b8','#080c28d0'].forEach((c, i) => bg.addColorStop(i / 4, c));
   x.fillStyle = bg; x.fillRect(0, 0, 400, 1640);
-  const zare = (a, b, R, col) => { const g = x.createRadialGradient(a, b, 0, a, b, R); g.addColorStop(0, col); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(a - R, b - R, R * 2, R * 2); };
-  for (let i = 0; i < 14; i++) zare(r() * 400, r() * 1640, 90 + r() * 110, ['#6b3fa044','#2f6f9a44','#a0345f33'][i % 3]);
-  for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(255,236,180,${.15 + r() * .6})`; x.beginPath(); x.arc(r() * 400, r() * 1640, r() < .96 ? r() * .9 : 1.8, 0, 7); x.fill(); }
-  // vrstevnice ze zlaté nitě
-  x.strokeStyle = '#d9b45a22'; x.lineWidth = .8;
-  for (let y = 60; y < 1620; y += 34) { x.beginPath(); for (let a = 0; a <= 400; a += 10) x.lineTo(a, y + Math.sin(a / 50 + y / 90) * 16 + Math.sin(a / 23 + y) * 4); x.stroke(); }
-  // řeky
-  for (const y of [310, 835, 1365]) for (const [w, col] of [[22,'#3b6fb044'],[10,'#6fb4e066'],[1.5,'#e9f8ff']]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); for (let a = -10; a <= 410; a += 8) x.lineTo(a, y + Math.sin(a / 45 + y) * 20 + (a - 200) * .12); x.stroke(); }
-  // zlatá cesta
+  // odrazy ohňostrojů: roztřesené vodorovné čárky
+  for (let n = 0; n < 16; n++) { const cx = 40 + r() * 320, cy = 110 + n * 95, hue = r() * 360;
+    for (let i = 0; i < 90; i++) { const d = r(), w = 3 + r() * 16; x.fillStyle = `hsla(${hue},95%,72%,${(1 - d) * .45})`; x.fillRect(cx + (r() - .5) * 90 * (1 - d * .6) - w / 2, cy + d * 110, w, 1.3); } }
+  for (let y = 70; y < 1620; y += 9) for (let i = 0; i < 5; i++) { x.fillStyle = `rgba(190,215,255,${r() * .2})`; x.fillRect(r() * 380, y + r() * 6, 8 + r() * 34, 1); }
+  for (let i = 0; i < 450; i++) { x.fillStyle = `rgba(255,240,200,${.2 + r() * .7})`; x.beginPath(); x.arc(r() * 400, r() * 1640, r() < .97 ? r() : 2, 0, 7); x.fill(); }
+  // zlatá cesta po hladině
   const cesta = (w, col, dash = []) => { x.strokeStyle = col; x.lineWidth = w; x.setLineDash(dash); x.lineCap = 'round'; x.beginPath(); x.moveTo(...P[0]);
     for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i]; x.bezierCurveTo(a, b + (d - b) * .6, c, d - (d - b) * .6, c, d); } x.stroke(); x.setLineDash([]); };
-  cesta(14, '#f5c96a22'); cesta(7, zlato); cesta(3, '#1a1446'); cesta(2, '#ffeeb8', [2, 9]);
-  // stromy a hory se zlatou konturou
-  x.lineWidth = .9; x.strokeStyle = zlato;
-  for (let i = 0; i < 230; i++) { const a = 24 + r() * 352, b = 90 + r() * 1500;
-    if (P.some(([c, d]) => Math.hypot(a - c, b - d) < 66 || (Math.abs(b - d) < 45 && Math.abs(a - (400 - c)) < 115))) continue;
-    if (r() < .12) { poly(x, [[a-22,b+10],[a-3,b-22],[a+4,b-11],[a+10,b-17],[a+24,b+10]], '#1d2455'); poly(x, [[a-3,b-22],[a+2,b-14],[a-3,b-15],[a-8,b-13]], '#f3e7c4'); }
-    else { const s = .6 + r() * .6; poly(x, [[a,b-12*s],[a+6*s,b],[a+3*s,b],[a+8*s,b+8*s],[a-8*s,b+8*s],[a-3*s,b],[a-6*s,b]], '#12303f'); } }
-  // názvy krajů
-  x.textAlign = 'center'; x.font = 'italic 700 16px "Cormorant Garamond", serif'; x.fillStyle = '#f3d98f';
-  [['Les tajemství',300,200],['Řeka vzpomínek',110,345],['Údolí prskavek',105,590],['Hory slibů',300,720],['Jezerní kraj',290,990],['Luka polibků',105,1250],['Konec cesty… a začátek',200,1600]].forEach(([t, a, b]) => x.fillText('✦ ' + t + ' ✦', a, b));
-  x.font = '400 34px "Great Vibes", cursive'; x.fillStyle = zlato; x.fillText('Království nás dvou', 200, 52);
-  // kompas
-  x.save(); x.translate(340, 1530); x.strokeStyle = zlato; for (const R of [34, 28]) { x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke(); }
-  for (let k = 0; k < 8; k++) { const d = k % 2 ? 22 : 42; poly(x, [[0,-d],[5,-5],[0,0],[-5,-5]], k % 2 ? '#8c6a24' : '#f7e3a1'); x.rotate(Math.PI / 4); } x.restore();
-  // zdobený rám
-  x.strokeStyle = zlato; for (const [o, w] of [[6, 4], [13, 1], [17, 1]]) { x.lineWidth = w; x.strokeRect(o, o, 400 - o * 2, 1640 - o * 2); }
-  for (const [a, b, sx, sy] of [[17,17,1,1],[383,17,-1,1],[17,1623,1,-1],[383,1623,-1,-1]]) { x.save(); x.translate(a, b); x.scale(sx, sy); x.lineWidth = 2; x.beginPath(); x.moveTo(0, 46); x.bezierCurveTo(4, 14, 14, 4, 46, 0); x.moveTo(5, 28); x.bezierCurveTo(28, 30, 30, 8, 16, 12); x.stroke(); x.restore(); }
+  cesta(18, '#f5c96a1c'); cesta(9, '#f5c96a33'); cesta(3, zlato); cesta(4, '#fff6cf', [1, 14]);
+  x.textAlign = 'center'; x.font = '400 36px "Great Vibes", cursive'; x.fillStyle = zlato; x.fillText('Království nás dvou', 200, 52);
+  x.strokeStyle = zlato; for (const [o, w] of [[6, 3], [12, 1]]) { x.lineWidth = w; x.strokeRect(o, o, 400 - o * 2, 1640 - o * 2); }
+}
+// medailon: noční obrázek místa s odrazem ve vodě
+function medailon(x, type, lit) {
+  x.save(); x.beginPath(); x.arc(50, 50, 50, 0, 7); x.clip();
+  const g = x.createLinearGradient(0, 0, 0, 68); g.addColorStop(0, '#0b1240'); g.addColorStop(1, lit ? '#d0708a' : '#4b3a78'); x.fillStyle = g; x.fillRect(0, 0, 100, 68);
+  x.fillStyle = '#fff'; for (let i = 0; i < 16; i++) x.fillRect((i * 37) % 100, (i * 23) % 40, 1, 1);
+  if (lit) for (const [a, b, hue] of [[20, 20, 330], [80, 26, 45]]) { x.strokeStyle = `hsl(${hue},100%,75%)`; x.lineWidth = 1; for (let i = 0; i < 10; i++) { const u = i * .628; x.beginPath(); x.moveTo(a + Math.cos(u) * 4, b + Math.sin(u) * 4); x.lineTo(a + Math.cos(u) * 11, b + Math.sin(u) * 11); x.stroke(); } }
+  x.fillStyle = '#101c4a'; x.fillRect(0, 68, 100, 32);
+  x.save(); x.globalAlpha = .35; x.translate(50, 68); x.scale(.95, -.7); x.translate(0, -24); building(x, type, true); x.restore();
+  x.save(); x.translate(50, 44); x.shadowColor = '#ffcf6a'; x.shadowBlur = lit ? 18 : 8; building(x, type, true); x.restore();
+  x.strokeStyle = '#bcd4ff77'; x.lineWidth = 1; for (let y = 73; y < 100; y += 5) { x.beginPath(); x.moveTo(12 + y % 17, y); x.lineTo(40 + y % 29, y); x.moveTo(58, y + 2); x.lineTo(70 + y % 23, y + 2); x.stroke(); }
+  x.restore();
 }
 function fog(x, fresh, k) {
-  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 400, 1640); x.fillStyle = '#05071899'; x.fillRect(20, 85, 360, 1535);
+  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 400, 1640); x.fillStyle = '#05071866'; x.fillRect(20, 85, 360, 1535);
   for (let i = 0; i < 180; i++) { const a = i * 137 % 360 + 20, b = 130 + i * 271 % 1450, g = x.createRadialGradient(a, b, 0, a, b, 45); g.addColorStop(0, '#8d86c040'); g.addColorStop(1, '#8d86c000'); x.fillStyle = g; x.fillRect(a - 45, b - 45, 90, 90); }
   x.globalCompositeOperation = 'destination-out';
   P.forEach(([a, b], i) => {
@@ -540,11 +590,15 @@ function map() {
   MISE.forEach(([name], i) => {
     const got = done.includes(i), [a, b] = P[i], top = b / 16.4 + '%';
     const pin = add(mapa, 'button', '', got ? 'pin got' : 'pin'); pin.style.left = a / 4 + '%'; pin.style.top = top; pin.title = MISTA[i];
-    const ic = add(pin, 'canvas'); ic.width = ic.height = 200; const x = ic.getContext('2d'); x.scale(2, 2); x.translate(50, 60); building(x, TYPY[i], got);
+    const ic = add(pin, 'canvas'); ic.width = ic.height = 200; const x = ic.getContext('2d'); x.scale(2, 2); medailon(x, TYPY[i], got);
     const tag = add(mapa, 'div', '', got ? 'tag got' : 'tag'); tag.style.left = i % 2 ? '5%' : '45%'; tag.style.top = top;
     add(tag, 'b', MISTA[i]); add(tag, 'div', name); add(tag, 'small', `${got ? '✓ objeveno · ' : ''}${(START.getHours() + i) % 24}:00`); const when = add(tag, 'div');
     pin.onclick = () => !got ? intro(i) : i === 11 ? envelope() : play(i);
     tag.onclick = () => pin.click(); tag.style.cursor = 'pointer';
+    if (got) {
+      tag.className = 'tag foto-m'; tag.style.left = i % 2 ? '31%' : '42%';
+      const im = document.createElement('img'); im.alt = MISTA[i]; im.onerror = () => { const n = document.createElement('span'); n.textContent = '♥'; im.replaceWith(n); }; im.src = `fotky/${i + 1}.jpg`; tag.prepend(im);
+    }
     waiting.push({ i, b:pin, when });
     if (!got && next === undefined) next = pin;
   });
@@ -604,10 +658,19 @@ function envelope() {
   const otevri = () => {
     if (otevira || !env.classList.contains('otocena')) return;
     otevira = true; env.classList.add('otevrena'); hint.textContent = '';
-    setTimeout(() => { if (!alive()) return env.remove(); env.remove(); dopis(); }, 2600);
+    setTimeout(() => env.classList.add('pryc'), 1900);
+    setTimeout(() => { if (!alive()) return env.remove(); env.remove(); dopis(); }, 3100);
   };
   env.onpointerdown = chyt;
   env.onkeydown = e => { if (e.key === 'Enter') chyt(); };
+}
+function platky(kolik) {
+  for (let i = 0; i < kolik; i++) {
+    const s = add(ov, 'span', ['🌸','♥','✨','🌹'][i % 4], 'platek');
+    s.style.left = rnd(0, 92) + '%'; s.style.color = '#ff6f9c'; s.style.fontSize = rnd(14, 26) + 'px';
+    s.style.animationDuration = rnd(6, 11) + 's'; s.style.animationDelay = rnd(0, 4) + 's';
+    s.onanimationend = () => s.remove();
+  }
 }
 function dopis() {
   header(''); paper.className = 'paper bare'; paper.firstChild.remove();
@@ -622,20 +685,27 @@ function dopis() {
     if (n) add(sek, 'div', '❦', 'ozdoba');
     add(sek, 'h3', nadpis);
     const [telo, podpis] = txt.split('\n\nTvoje Jituš');
-    const p = add(sek, 'p'), vety = telo.split(/(?<=[.!?] )/);
-    let cas = .6;
-    for (const v of vety) { add(p, 'span', v, 'veta').style.animationDelay = cas + 's'; cas += .5 + v.length * .012; }
+    const p = add(sek, 'p');
+    let cas = .8;
+    const sleduj = (e, kdy) => setTimeout(() => { if (e.isConnected && ov.classList.contains('on')) e.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, kdy * 1000);
+    for (const v of telo.split(/(?<=[.!?] )/)) { const e = add(p, 'span', v, 'veta'); e.style.animationDelay = cas + 's'; sleduj(e, cas); cas += .7 + v.length * .018; }
     const k = add(sek, 'div', '', 'foto');
-    for (const num of fotky) { const im = add(k, 'img'); im.alt = 'naše fotka'; im.onerror = () => im.remove(); im.style.animationDelay = cas + 's'; im.src = `fotky/${num}.jpg`; cas += .6; }
+    for (const num of fotky) { const im = add(k, 'img'); im.alt = 'naše fotka'; im.onerror = () => im.remove(); im.style.animationDelay = cas + 's'; im.src = `fotky/${num}.jpg`; sleduj(im, cas + 1); cas += .9; }
     const posledni = ++n === DOPIS.length;
-    if (podpis !== undefined) { add(sek, 'div', 'Tvoje Jituš' + podpis, 'podpis veta').style.animationDelay = cas + 's'; }
-    if (posledni) { const s = add(sek, 'div', 'J', 'peceticka veta'); s.style.animationDelay = cas + 1 + 's'; }
+    if (podpis !== undefined) add(sek, 'div', 'Tvoje Jituš' + podpis, 'podpis veta').style.animationDelay = cas + 's';
+    if (posledni) {
+      const dni = Math.floor((Date.now() - new Date(2026, 7, 25)) / 86400000);
+      const d = add(sek, 'div', `Od mojí první zprávy uběhlo ${dni} dní. A těším se na každý další.`, 'dni veta'); d.style.animationDelay = cas + 1.5 + 's'; sleduj(d, cas + 1.5);
+      const s = add(sek, 'div', 'J', 'peceticka veta'); s.style.animationDelay = cas + 3 + 's'; sleduj(s, cas + 3);
+    }
     dal.style.display = 'none';
+    platky(10);
     setTimeout(() => {
       if (!sek.isConnected) return;
-      if (!posledni) dal.style.display = '';
-      else for (let i = 0; i < 8; i++) setTimeout(() => burst(rnd(0, innerWidth), rnd(40, innerHeight / 2)), i * 450);
-    }, cas * 1000 + 500);
+      if (!posledni) { dal.style.display = ''; return; }
+      const pusa = add(paper, 'button', 'Poslat pusu 💋'); pusa.onclick = () => { platky(40); burst(rnd(0, innerWidth), rnd(40, innerHeight / 2)); };
+      platky(40);
+    }, cas * 1000 + (posledni ? 4000 : 800));
     if (n > 1) sek.scrollIntoView({ behavior:'smooth', block:'start' });
   };
   dal.onclick = cast;
@@ -657,7 +727,7 @@ function play(i) {
     const type = () => { letter.textContent = s.slice(0, ++n); if (n < s.length) setTimeout(type, 55); }; setTimeout(type, 1800);
   };
   if (got) return reveal();
-  cv.width = 320; cv.height = 360; const ctx = cv.getContext('2d'); c = ctx;
+  cv.width = 640; cv.height = 720; const ctx = cv.getContext('2d'); ctx.scale(2, 2); c = ctx;
   let won = false;
   const g = make(() => {
     if (won) return; won = true; done.push(i);
@@ -672,10 +742,6 @@ function play(i) {
   cv.oncontextmenu = e => e.preventDefault();
   const loop = t => {
     scene(t);
-    if (Math.random() < .012) sky.push({ x:Math.random() < .5 ? rnd(25, 60) : rnd(260, 295), y:rnd(45, 100), age:0, hue:rnd(0, 360) });
-    sky = sky.filter(f => (f.age += .02) < 1);
-    for (const f of sky) for (let k = 0; k < 14; k++) { c.globalAlpha = (1 - f.age) * .6; circle(f.x + Math.cos(k * .449) * f.age * 24, f.y + Math.sin(k * .449) * f.age * 24, 1.3, `hsl(${f.hue},90%,75%)`); }
-    c.globalAlpha = 1;
     g.draw(t);
     parts = parts.filter(p => (p.a -= .02) > 0);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
