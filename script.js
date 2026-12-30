@@ -1047,6 +1047,8 @@ add(document.head, 'style', `
   .paper .play canvas.game{width:min(92vw,150vh)!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:16/9;flex:none;align-self:center}
   .paper .play .pol{width:200px;flex:none}
 }`);
+// fotka u hry má od hracího pole odstup, aby se nepřekrývaly
+add(document.head, 'style', `.ov .paper .play{gap:48px}.ov .paper .play .pol{margin:14px auto 8px;flex-shrink:0}`);
 const close = () => { cancelAnimationFrame(raf); ov.classList.remove('on'); };
 const open = () => { map(); ov.classList.add('on'); };
 const btn = add(document.body, 'button', 'Mapa (M)'); btn.id = 'mapBtn'; btn.onclick = open;
