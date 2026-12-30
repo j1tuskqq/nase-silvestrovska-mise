@@ -451,9 +451,11 @@ function pexeso(win) {
       const [a, b] = open; if (a.v === b.v) { a.found = b.found = 1; open = []; if (++n === 6) win(); } else setTimeout(() => open = [], 800); } };
 }
 function prani(win) {
-  let k = 0, held, done;
+  let k = 0, held, done, y = 250, v = .6, s = 1;
   return { draw() { if (!done) k = held ? Math.min(1, k + .007) : Math.max(0, k - .01); if (k === 1 && !done) { done = 1; win(); }
-      shape('lantern', 160, done ? Math.max(70, (this.y -= 1.5)) : 250, 40 + k * 20, `hsl(28,100%,${30 + k * 35}%)`); text('Mysli na přání pro nás'); text('a drž, dokud lampion nevzlétne', 160, 52); }, y:250,
+      if (done) { v += .03; y -= v; s = Math.max(.25, s - .003); }   // po vzlétnutí zrychluje, zmenšuje se a odletí pryč
+      if (y > -90) shape('lantern', 160 + (done ? Math.sin(y / 35) * 22 : 0), y, (40 + k * 20) * s, `hsl(28,100%,${30 + k * 35}%)`);
+      if (done) text('Přání letí ke hvězdám ✨'); else { text('Mysli na přání pro nás'); text('a drž, dokud lampion nevzlétne', 160, 52); } },
     down() { held = 1; }, up() { held = 0; } };
 }
 function pulnoc(win) {
