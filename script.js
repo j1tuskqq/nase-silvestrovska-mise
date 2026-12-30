@@ -272,78 +272,92 @@ function shape(type, x, y, s, col) {
   if (type === 'lantern') { c.fillStyle = '#fff3b0'; c.shadowColor = '#ffd04d'; c.shadowBlur = 20; c.beginPath(); c.ellipse(0, s * .45, s * .18, s * .32, 0, 0, 7); c.fill(); }
   c.restore();
 }
-// pozadí her = živé pozadí úvodní stránky
-const uvodni = document.getElementById('sky');
-function scene() {
-  const vys = uvodni.height * .92, sir = Math.min(uvodni.width, vys * 320 / 360);
-  c.drawImage(uvodni, (uvodni.width - sir) / 2, uvodni.height - vys, sir, vys, 0, 0, 320, 360);
-  c.fillStyle = '#04081d33'; c.fillRect(0, 0, 320, 360);
+// pozadí her: vlastní noční krajina s polární září (každá mise má jinou barvu)
+let tema = 0;
+const luna = new Image(); luna.src = 'mesic.png';
+function scene(t) {
+  const h = 200 + (tema * 37) % 150;
+  const g = c.createLinearGradient(0, 0, 0, 360);
+  g.addColorStop(0, '#040719'); g.addColorStop(.6, `hsl(${h} 55% 18%)`); g.addColorStop(1, `hsl(${h + 30} 50% 30%)`);
+  c.fillStyle = g; c.fillRect(0, 0, 320, 360);
+  for (let k = 0; k < 3; k++) {   // polární záře
+    c.strokeStyle = `hsla(${h - 60 + k * 45},90%,65%,.09)`; c.lineWidth = 34; c.beginPath();
+    for (let x = -10; x <= 330; x += 10) c.lineTo(x, 70 + k * 30 + Math.sin(x / 55 + t / 1800 + k * 2) * 22);
+    c.stroke();
+  }
+  for (let i = 0; i < 90; i++) { c.globalAlpha = .4 + .4 * Math.sin(t / 600 + i); c.fillStyle = '#fff'; c.fillRect((i * 83) % 320, (i * 47) % 260, i % 9 ? 1 : 2, i % 9 ? 1 : 2); }
+  c.globalAlpha = .9; if (luna.width) c.drawImage(luna, 262, 46, 36, 36); c.globalAlpha = 1;
+  for (const [y, col, v] of [[300, '#0b1230', 26], [330, '#050919', 36]]) {   // kopce se smrky
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, 360);
+    for (let x = 0; x <= 328; x += 8) { const z = y + Math.sin(x / 60 + v) * 14; c.lineTo(x, z); c.lineTo(x + 4, z - v * (.4 + (x * 7 % 13) / 20)); }
+    c.lineTo(320, 360); c.fill();
+  }
 }
 const spark = (x, y, col = '#ffd58a', n = 20, v = 3) => { for (let i = 0; i < n; i++) parts.push({ x, y, vx:rnd(-v, v), vy:rnd(-v, v), a:1, col }); };
 
 // ----- hry (každá zvlášť) -----
 function lampiony(win) {
-  let n = 0; const L = Array.from({length:6}, () => ({ x:rnd(30,290), y:rnd(80,400), v:rnd(.6,1.4) }));
+  let n = 0; const L = Array.from({length:7}, () => ({ x:rnd(30,290), y:rnd(80,400), v:rnd(1,2.2) }));
   return { draw() { for (const l of L) { l.y -= l.v; if (l.y < -30) l.y = 390; shape('lantern', l.x + Math.sin(l.y / 30) * 8, l.y, 22, '#ff9d4d'); } text(`Lampiony: ${n}/10`); },
-    down(p) { for (const l of L) if (near(p, l.x, l.y, 30)) { spark(l.x, l.y); l.y = 390; l.x = rnd(30,290); if (++n === 10) win(); } } };
+    down(p) { for (const l of L) if (near(p, l.x, l.y, 30)) { spark(l.x, l.y); l.y = 390; l.x = rnd(30,290); if (++n === 18) win(); } } };
 }
 function prskavka(win) {
   const P = Array.from({length:50}, (_, i) => { const [x, y] = heartPt(i / 50 * 6.283, 8); return { x:160 + x, y:180 + y }; }); let held;
-  const go = p => { if (!held) return; spark(p.x, p.y, '#fff3b0', 5); for (const q of P) if (near(p, q.x, q.y, 18)) q.on = 1; if (P.every(q => q.on)) win(); };
+  const go = p => { if (!held) return; spark(p.x, p.y, '#fff3b0', 5); for (const q of P) if (near(p, q.x, q.y, 13)) q.on = 1; if (P.every(q => q.on)) win(); };
   return { draw() { for (const q of P) circle(q.x, q.y, q.on ? 6 : 3, q.on ? '#ffb347' : '#ffffff55'); text('Obkresli srdce prskavkou'); },
     down(p) { held = 1; go(p); }, move:go, up() { held = 0; } };
 }
 function sklenice(win) {
   let x = 160, n = 0; const s = { x:160, y:0 };
-  return { draw() { s.y += 2.6 + n * .15; if (near(s, x, 310, 36)) { n++; spark(x, 300); s.y = 400; if (n === 12) win(); }
+  return { draw() { s.y += 2.6 + n * .15; if (near(s, x, 310, 30)) { n++; spark(x, 300); s.y = 400; if (n === 18) win(); }
       if (s.y > 370) { s.y = 40; s.x = rnd(30,290); } shape('star', s.x, s.y, 14, '#ffe27a');
-      c.strokeStyle = '#bfe3ff'; c.lineWidth = 3; c.strokeRect(x - 28, 290, 56, 60); c.fillStyle = '#ffe27a66'; c.fillRect(x - 26, 348 - n * 4.5, 52, n * 4.5); text(`Chyť hvězdy: ${n}/12`); },
+      c.strokeStyle = '#bfe3ff'; c.lineWidth = 3; c.strokeRect(x - 28, 290, 56, 60); c.fillStyle = '#ffe27a66'; c.fillRect(x - 26, 348 - n * 3, 52, n * 4.5); text(`Chyť hvězdy: ${n}/12`); },
     down(p) { x = p.x; }, move(p) { x = p.x; } };
 }
 function olovo(win) {
   let k = 0, held;
-  return { draw(t) { if (held && k < 1) { k += .005; spark(160 + rnd(-40,40), 280, '#ff7a2f', 1); if (k >= 1) win(); }
+  return { draw(t) { if (held && k < 1) { k += .0032; spark(160 + rnd(-40,40), 280, '#ff7a2f', 1); if (k >= 1) win(); }
       c.fillStyle = '#cfd8e6'; c.shadowColor = '#ff8c3a'; c.shadowBlur = 30 * k; c.beginPath();
       for (let a = 0; a < 6.3; a += .1) { const [x, y] = heartPt(a, 6), r = 50 + Math.sin(a * 5 + t / 200) * 14; c.lineTo(160 + x * k + Math.sin(a) * r * (1 - k), 180 + y * k - Math.cos(a) * r * (1 - k)); }
       c.fill(); c.shadowBlur = 0; text(k < 1 ? 'Drž prst a roztav olovo' : 'Vyšlo ti srdce!'); },
     down() { held = 1; }, up() { held = 0; } };
 }
 function souhvezdi(win) {
-  const P = Array.from({length:10}, (_, i) => { const [x, y] = heartPt(i / 10 * 6.283, 8); return [160 + x, 180 + y]; }); let n = 0;
-  return { draw() { c.strokeStyle = '#ffd58a'; c.lineWidth = 2; c.beginPath(); P.slice(0, n).forEach(p => c.lineTo(...p)); if (n === 10) c.closePath(); c.stroke();
+  const P = Array.from({length:14}, (_, i) => { const [x, y] = heartPt(i / 14 * 6.283, 8); return [160 + x, 180 + y]; }); let n = 0;
+  return { draw() { c.strokeStyle = '#ffd58a'; c.lineWidth = 2; c.beginPath(); P.slice(0, n).forEach(p => c.lineTo(...p)); if (n === 14) c.closePath(); c.stroke();
       P.forEach(([x, y], i) => { shape('star', x, y, 9, i < n ? '#ffd58a' : '#8fa8e0'); text(i + 1, x, y + 24); }); text('Spoj hvězdy po číslech'); },
-    down(p) { if (n < 10 && near(p, ...P[n], 24)) { spark(...P[n]); if (++n === 10) win(); } } };
+    down(p) { if (n < 14 && near(p, ...P[n], 24)) { spark(...P[n]); if (++n === 14) win(); } } };
 }
 function zamek(win) {
   const R = [125, 90, 55], a = R.map(() => 1 + Math.random() * 7 | 0); let turns = 0, done;
   return { draw() { R.forEach((r, i) => { c.strokeStyle = ['#e9b86a','#ff9ec4','#9fd0ff'][i]; c.lineWidth = 22; c.beginPath(); c.arc(160, 190, r, 0, 7); c.stroke();
         const q = a[i] * Math.PI / 4; shape('heart', 160 + Math.sin(q) * r, 190 - Math.cos(q) * r, 13, '#fff'); });
-      shape('star', 160, 46, 10, '#ffd58a'); text('Otoč všechna srdce nahoru'); },
-    down(p) { const d = Math.hypot(p.x - 160, p.y - 190), i = R.findIndex(r => Math.abs(d - r) < 17); if (done || i < 0) return; a[i] = (a[i] + 1) % 8; turns++; if (a.every(v => !v)) { done = 1; win(); } } };
+      shape('star', 160, 46, 10, '#ffd58a'); text('Kruhy jsou propojené!'); },
+    down(p) { const d = Math.hypot(p.x - 160, p.y - 190), i = R.findIndex(r => Math.abs(d - r) < 17); if (done || i < 0) return; a[i] = (a[i] + 1) % 8; if (i < 2) a[i + 1] = (a[i + 1] + 1) % 8; turns++; if (a.every(v => !v)) { done = 1; win(); } } };
 }
 function pripitek(win) {
   let k = 0, n = 0, held, msg = 'Drž a nalij po rysku';
   return { draw() { if (held) k = Math.min(1, k + .008); const h = k * 180, g = c.createLinearGradient(110, 0, 210, 0); g.addColorStop(0, '#d99a2b'); g.addColorStop(.4, '#ffe9a0'); g.addColorStop(1, '#c8861f'); c.fillStyle = g; c.fillRect(110, 280 - h, 100, h); if (h > 4) { c.fillStyle = '#fff8e0'; c.fillRect(110, 280 - h, 100, 5); } c.fillStyle = '#dff1ff'; c.fillRect(156, 282, 8, 26); c.fillRect(130, 306, 60, 6); c.fillStyle = '#ffffff33'; c.fillRect(118, 98, 8, 170);
       for (let i = 0; i < 8 && k > .1; i++) circle(rnd(115,205), rnd(280 - h, 280), 2, '#fff8');
-      c.strokeStyle = '#dff1ff'; c.lineWidth = 4; c.strokeRect(108, 90, 104, 192); c.fillStyle = '#ff7aa8'; c.fillRect(96, 135, 128, 3); text(msg); text(`${n}/3 skleniček`, 160, 330); },
-    down() { if (n < 3) { held = 1; k = 0; } },
-    up() { if (!held) return; held = 0; if (Math.abs(k - .8) < .07) { n++; spark(160, 135); msg = 'Přesně!'; if (n === 3) win(); } else msg = k < .8 ? 'Málo, zkus znovu' : 'Přeteklo! Znovu'; } };
+      c.strokeStyle = '#dff1ff'; c.lineWidth = 4; c.strokeRect(108, 90, 104, 192); c.fillStyle = '#ff7aa8'; c.fillRect(96, 135, 128, 3); text(msg); text(`${n}/4 skleniček`, 160, 330); },
+    down() { if (n < 4) { held = 1; k = 0; } },
+    up() { if (!held) return; held = 0; if (Math.abs(k - .8) < .05) { n++; spark(160, 135); msg = 'Přesně!'; if (n === 4) win(); } else msg = k < .8 ? 'Málo, zkus znovu' : 'Přeteklo! Znovu'; } };
 }
 function rakety(win) {
   let y = 360, x = 160, n = 0;
-  return { draw() { if (n < 5) y -= 3.2 + n * .5; if (y < 0) { y = 370; x = rnd(50,270); }
-      c.strokeStyle = '#ffd58a'; c.lineWidth = 3; c.beginPath(); c.arc(x, 120, 30, 0, 7); c.stroke(); spark(x, y + 12, '#ff9d4d', 1, 1); shape('star', x, y, 12, '#fff'); text(`Odpal v kruhu: ${n}/5`); },
-    down() { if (n < 5 && Math.abs(y - 120) < 30) { spark(x, y, `hsl(${rnd(0,360)},100%,70%)`, 120, 5); y = 370; x = rnd(50,270); if (++n === 5) win(); } } };
+  return { draw() { if (n < 8) y -= 3.4 + n * .4; if (y < 0) { y = 370; x = rnd(50,270); }
+      c.strokeStyle = '#ffd58a'; c.lineWidth = 3; c.beginPath(); c.arc(x, 120, 30, 0, 7); c.stroke(); spark(x, y + 12, '#ff9d4d', 1, 1); shape('star', x, y, 12, '#fff'); text(`Odpal v kruhu: ${n}/8`); },
+    down() { if (n < 8 && Math.abs(y - 120) < 26) { spark(x, y, `hsl(${rnd(0,360)},100%,70%)`, 120, 5); y = 370; x = rnd(50,270); if (++n === 8) win(); } } };
 }
 function zvonky(win) {
   const P = [[90,130],[230,130],[90,270],[230,270]], col = ['#ff7aa8','#ffd58a','#8fd0ff','#9be38f'];
-  const seq = Array.from({length:5}, () => Math.random() * 4 | 0); let i = 0, start = 0, lit = -1, until = 0, now = 0, ok = false, ac;
+  const seq = Array.from({length:7}, () => Math.random() * 4 | 0); let i = 0, start = 0, lit = -1, until = 0, now = 0, ok = false, ac;
   const ring = k => { lit = k; until = now + 350; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = [523,659,784,988][k]; g.gain.setValueAtTime(.2, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .5); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .5); } catch {} };
   let step = -1;
-  return { draw(t) { now = t; if (start) { const s = Math.floor((t - start) / 600); if (s !== step && s < 5) ring(seq[step = s]); if (s >= 5) { start = 0; ok = true; } }
-      P.forEach(([x, y], k) => shape('bell', x, y, t < until && lit === k ? 48 : 38, col[k])); shape('heart', 160, 200, 20, '#fff'); text(ok ? `Zopakuj: ${i}/5` : 'Klepni na srdce a poslouchej'); },
+  return { draw(t) { now = t; if (start) { const s = Math.floor((t - start) / 600); if (s !== step && s < 7) ring(seq[step = s]); if (s >= 7) { start = 0; ok = true; } }
+      P.forEach(([x, y], k) => shape('bell', x, y, t < until && lit === k ? 48 : 38, col[k])); shape('heart', 160, 200, 20, '#fff'); text(ok ? `Zopakuj: ${i}/7` : 'Klepni na srdce a poslouchej'); },
     down(p) { if (near(p, 160, 200, 30)) { start = now; step = -1; i = 0; ok = false; return; } const k = P.findIndex(q => near(p, ...q, 48)); if (!ok || k < 0) return; ring(k);
-      if (seq[i] !== k) { ok = false; return; } if (++i === 5) { ok = false; win(); } } };
+      if (seq[i] !== k) { ok = false; return; } if (++i === 7) { ok = false; win(); } } };
 }
 function pexeso(win) {
   const ic = ['heart','star','moon','bell','glass','clover'];
@@ -361,9 +375,9 @@ function prani(win) {
 }
 function pulnoc(win) {
   let a = 2, n = 0;
-  return { draw() { if (n < 3) a = (a + .035 + n * .012) % 6.283; circle(160, 195, 120, '#101a3c'); for (let i = 0; i < 12; i++) circle(160 + Math.sin(i * .5236) * 100, 195 - Math.cos(i * .5236) * 100, i ? 4 : 10, i ? '#8fa8e0' : '#ffd58a');
-      c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.moveTo(160, 195); c.lineTo(160 + Math.sin(a) * 85, 195 - Math.cos(a) * 85); c.stroke(); text(`Zastav o půlnoci: ${n}/3`); },
-    down() { if (n < 3 && (a < .25 || a > 6.03)) { spark(160, 95, '#ffd58a', 60, 4); a = 2; if (++n === 3) win(); } } };
+  return { draw() { if (n < 5) a = (a + .035 + n * .01) % 6.283; circle(160, 195, 120, '#101a3c'); for (let i = 0; i < 12; i++) circle(160 + Math.sin(i * .5236) * 100, 195 - Math.cos(i * .5236) * 100, i ? 4 : 10, i ? '#8fa8e0' : '#ffd58a');
+      c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.moveTo(160, 195); c.lineTo(160 + Math.sin(a) * 85, 195 - Math.cos(a) * 85); c.stroke(); text(`Zastav o půlnoci: ${n}/5`); },
+    down() { if (n < 5 && (a < .2 || a > 6.08)) { spark(160, 95, '#ffd58a', 60, 4); a = 2; if (++n === 5) win(); } } };
 }
 function finale(win) {
   let k = 0, held, done;
@@ -374,9 +388,9 @@ function finale(win) {
       text('Drž srdce a rozsviť všech 12 hvězd'); if (k >= 12 && !done) { done = 1; win(); } },
     down(p) { held = near(p, 160, 185, 90); }, up() { held = 0; } };
 }
-const POPIS = ['Otáčej karty a najdi všech šest dvojic.', 'Klepej na stoupající lampiony, dokud jich nechytíš deset.', 'Táhni prstem nebo myší po tečkách a rozžhav celé srdce.', 'Drž prst na obrázku, dokud se olovo neroztaví.',
-  'Hýbej sklenicí a pochytej dvanáct padajících hvězd.', 'Klepnutím otáčíš kruhy. Dostaň všechna tři srdce nahoru ke hvězdě.', 'Drž a nalévej, pusť u růžové rysky. Naplň tři skleničky.', 'Klepni na srdce, poslechni melodii a zopakuj ji na zvoncích.',
-  'Klepej na hvězdy od 1 do 10 a nakresli srdce.', 'Klepni ve chvíli, kdy je raketa v kruhu. Pětkrát.', 'Mysli na přání a drž, dokud lampion nevzlétne.', 'Poslední mise. Drž srdce, dokud se nerozsvítí všech dvanáct hvězd. Pak tě čeká něco jen pro tebe.'];
+const POPIS = ['Otáčej karty a najdi všech šest dvojic.', 'Klepej na stoupající lampiony, dokud jich nechytíš osmnáct.', 'Táhni prstem nebo myší po tečkách a rozžhav celé srdce.', 'Drž prst na obrázku, dokud se olovo neroztaví.',
+  'Hýbej sklenicí a pochytej osmnáct padajících hvězd.', 'Klepnutím otáčíš kruhy. Kruhy jsou propojené: otočení posune i ten vnitřní vedlejší. Dostaň všechna srdce nahoru.', 'Drž a nalévej, pusť u růžové rysky. Naplň čtyři skleničky.', 'Klepni na srdce, poslechni melodii a zopakuj ji na zvoncích.',
+  'Klepej na hvězdy od 1 do 14 a nakresli srdce.', 'Klepni ve chvíli, kdy je raketa v kruhu. Osmkrát.', 'Mysli na přání a drž, dokud lampion nevzlétne.', 'Poslední mise. Drž srdce, dokud se nerozsvítí všech dvanáct hvězd. Pak tě čeká něco jen pro tebe.'];
 const MISE = [['Pexeso pod hvězdami', pexeso], ['Lampiony štěstí', lampiony], ['Srdce z prskavky', prskavka], ['Lití olova', olovo], ['Hvězdy do sklenice', sklenice], ['Zámek tří srdcí', zamek],
   ['Silvestrovský přípitek', pripitek], ['Půlnoční zvonky', zvonky], ['Souhvězdí lásky', souhvezdi], ['Ohňostroj pro nás', rakety], ['Lampion s přáním', prani], ['Poslední tajemství', finale]];
 
@@ -463,6 +477,21 @@ add(document.head, 'style', `
 `);
 const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; paper.className = 'paper'; ov.querySelectorAll('.kolem,.zvetseni').forEach(e => e.remove()); add(paper, 'h2', t); };
 let unfolded = false, sky = [];
+add(document.head, 'style', `
+.predek,.zada{background:radial-gradient(circle at 30% 20%,#a3274a,#6a1230 55%,#3d0719);box-shadow:0 0 0 2px #e8c474,0 0 0 6px #4a0a20,0 0 0 7px #e8c474,0 0 40px #ffcf6a77,0 26px 40px #000b}
+.predek{border:0;background:radial-gradient(circle at 30% 20%,#a3274a,#6a1230 55%,#3d0719)}
+.predek:after{content:'';position:absolute;inset:3cqw;border:1px solid #e8c474aa;outline:1px solid #e8c47455;outline-offset:3px;border-radius:4px;pointer-events:none}
+.adresa,.odesilatel{color:#f8e2ae;text-shadow:0 1px 2px #000}
+.kapsa{background:linear-gradient(32deg,#4d0a22,#8c1e40 55%,#5a0f29);filter:drop-shadow(0 -1px 0 #e8c474)}
+.klopa{background:linear-gradient(#56102a,#9a2447)}
+.karta{background:linear-gradient(#fffaf0,#f1dfba);border:2px solid #c9a24e;outline:1px solid #c9a24e;outline-offset:-7px}
+.pecet{background:radial-gradient(circle at 35% 30%,#ffe9a8,#d9a43c 50%,#8a5a12);color:#4a2606;box-shadow:0 0 0 3px #b98426,0 4px 12px #000a}
+.paper>.list{border:12px solid transparent;border-radius:6px;background:radial-gradient(circle at 50% 30%,#fffbef,#f3e2bd 70%,#d9b97e) padding-box,linear-gradient(135deg,#8a5a12,#ffe9a8,#b98426,#fff3c4,#8a5a12) border-box;box-shadow:inset 0 0 0 2px #7a1f36,inset 0 0 0 8px #f6e8c8,inset 0 0 0 9px #b8862f,inset 0 0 60px #8a5a1255,0 24px 50px #000c}
+.list:before,.list:after{content:'❧';position:absolute;font-size:2.4rem;color:#9a6a1c;left:16px;top:12px}
+.list:after{left:auto;right:16px;top:auto;bottom:12px;rotate:180deg}
+.list h3{color:#7a1f36;text-shadow:0 1px 0 #fff,0 0 14px #d9a43c66}
+.listovani button{border:1px solid #ffe9a8;background:linear-gradient(#8c1e40,#4d0a22);color:#ffe9b0}
+`);
 function crumple() {
   header('Někdo ti poslal mapu…'); paper.className = 'paper bare';
   const ball = add(paper, 'canvas', '', 'ball'), hint = add(paper, 'p', 'Klepni na zmačkaný papír');
@@ -485,6 +514,16 @@ function crumple() {
     q.font = 'italic 600 15px "Cormorant Garamond", serif'; q.fillText(['Hvězdná věž','Chaloupka','Strom přání','Hrad srdcí','Studánka','Cíl: moje srdce'][i], a, b + 45); });
   q.save(); q.translate(95, 550); q.strokeStyle = '#5a3812'; q.lineWidth = 1.5; q.beginPath(); q.arc(0, 0, 28, 0, 7); q.stroke();
   for (let i = 0; i < 8; i++) { q.fillStyle = i % 2 ? '#a9813f' : '#6e1a2c'; q.beginPath(); q.moveTo(0, i % 2 ? -22 : -36); q.lineTo(5, -5); q.lineTo(0, 0); q.lineTo(-5, -5); q.fill(); q.rotate(Math.PI / 4); } q.restore();
+
+  // ohořelé okraje, hory, lesíky, řeka a pečeť
+  const skvrna = (a, b, R, col) => { const g = q.createRadialGradient(a, b, 0, a, b, R); g.addColorStop(0, col); g.addColorStop(1, 'transparent'); q.fillStyle = g; q.fillRect(a - R, b - R, R * 2, R * 2); };
+  for (let i = 0; i < 150; i++) { const v = i % 2; skvrna(v ? rnd(0, 480) : (i % 4 ? 0 : 480), v ? (i % 4 === 1 ? 0 : 640) : rnd(0, 640), rnd(14, 42), 'rgba(70,32,8,.55)'); }
+  q.lineWidth = 1.6; q.strokeStyle = '#4a2c14';
+  for (const [a, b] of [[250,190],[280,200],[222,200],[60,400],[88,412],[392,470],[420,482]]) { q.fillStyle = '#b99a62'; q.beginPath(); q.moveTo(a - 20, b + 18); q.lineTo(a, b - 18); q.lineTo(a + 20, b + 18); q.fill(); q.stroke(); q.fillStyle = '#fff6df'; q.beginPath(); q.moveTo(a - 7, b - 5); q.lineTo(a, b - 18); q.lineTo(a + 7, b - 5); q.fill(); }
+  for (let i = 0; i < 70; i++) { const [a, b] = [[390,180],[80,270],[260,300],[230,510],[410,300]][i % 5], x0 = a + rnd(-30, 30), y0 = b + rnd(-18, 18); q.fillStyle = i % 3 ? '#4f6236' : '#38482a'; q.beginPath(); q.moveTo(x0 - 6, y0 + 7); q.lineTo(x0, y0 - 9); q.lineTo(x0 + 6, y0 + 7); q.fill(); }
+  q.strokeStyle = '#4d7f9e99'; q.lineWidth = 7; q.beginPath(); q.moveTo(40, 230); q.bezierCurveTo(200, 270, 180, 420, 440, 420); q.stroke();
+  skvrna(392, 560, 50, 'rgba(120,20,40,.35)'); q.fillStyle = '#8a1f36'; q.beginPath(); q.arc(392, 560, 30, 0, 7); q.fill();
+  q.fillStyle = '#ffd9a8'; q.font = '700 24px Cinzel, serif'; q.fillText('J♥J', 392, 569);
 
   const W = 8, H = 11, V = [];
   for (let j = 0; j <= H; j++) for (let i = 0; i <= W; i++) {
@@ -551,6 +590,23 @@ function crumple() {
     };
     requestAnimationFrame(anim);
   };
+  const rozbal = ball.onclick; let chycena = false, start;
+  hint.textContent = 'Mapa ti utíká! Chyť ji.';
+  const utika = now => {
+    if (!ball.isConnected || chycena) return;
+    start ??= now; const t = (now - start) / 1000, k = t > 15 ? .45 : 1;   // po chvíli se unaví
+    ball.style.translate = `${Math.sin(t * 2.1 * k) * innerWidth * .28}px ${Math.sin(t * 3.3 * k) * innerHeight * .12}px`;
+    ball.style.scale = '.55';
+    requestAnimationFrame(utika);
+  };
+  requestAnimationFrame(utika);
+  ball.onclick = () => {
+    if (chycena) return rozbal();
+    chycena = true; ball.style.transition = 'translate .8s, scale .8s'; ball.style.translate = '0 0'; ball.style.scale = '1';
+    hint.textContent = 'Máš ji! Teď ji klepáním rozbal.'; burst(innerWidth / 2, innerHeight / 3);
+  };
+  ball.onpointerdown = e => { if (!chycena) { e.preventDefault(); ball.onclick(); ball.dataset.hned = 1; } };
+  const klik = ball.onclick; ball.onclick = () => { if (ball.dataset.hned) delete ball.dataset.hned; else klik(); };
 }
 // ----- kreslená mapa království -----
 const MISTA = ['Hvězdná věž','Lampionová chaloupka','Jiskřivý mlýn','Kovárna osudu','Studánka hvězd','Hrad tří srdcí','Vinný domek','Zvonice','Houbový domeček','Maják nadějí','Strom přání','Zámek půlnoci'];
@@ -770,7 +826,7 @@ function dopis() {
 }
 function play(i) {
   const [name, make] = MISE[i];
-  header(name); paper.className = 'paper noc'; parts = [];
+  header(name); paper.className = 'paper noc'; parts = []; tema = i;
   const box = add(paper, 'div', '', 'play'), got = done.includes(i);
   const cv = got ? null : add(box, 'canvas', '', 'game');
   const pol = add(box, 'div', '', 'pol'), win = add(pol, 'div', '', 'win'), cover = add(win, 'div', '', 'cover'); add(cover, 'div', '', 'lock');
