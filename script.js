@@ -467,7 +467,7 @@ function pulnoc(win) {
 }
 function finale(win) {
   let k = 0, held, done;
-  return { draw(t) { if (!done) k = held ? Math.min(12, k + .07 * KROK) : Math.max(0, k - .03 * KROK);
+  return { draw(t) { if (!done) k = held ? Math.min(12, k + 12 / 90 * KROK) : Math.max(0, k - .03 * KROK);
       for (let i = 0; i < 12; i++) { const [x, y] = heartPt(i / 12 * 6.283, 8.5); const on = i < k; shape('star', 160 + x, 185 + y, on ? 13 : 7, on ? '#ffd58a' : '#6d7fb5'); }
       shape('heart', 160, 180, 30 + k * 4 + Math.sin(t / 150) * (held ? 5 : 2), '#ff5d8f');
       if (held && Math.random() < k / 100) spark(rnd(30,290), rnd(40,320), `hsl(${rnd(0,360)},100%,70%)`, 50, 4);
