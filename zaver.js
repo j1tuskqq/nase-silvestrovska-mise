@@ -507,7 +507,9 @@
   function tlacitko() {
     let ukazat = nacti().zacato;
     try { ukazat ||= (JSON.parse(localStorage.getItem('mise2')) || []).includes(11); } catch {}
-    if (!ukazat || document.getElementById('zBtn')) return;
+    const stary = document.getElementById('zBtn');
+    if (!ukazat) return stary?.remove();
+    if (stary) return;
     const b = E(document.body, 'button', '', '✨ Naše finále'); b.id = 'zBtn'; b.onclick = () => otevri();
   }
 
@@ -550,6 +552,14 @@ ${nyty([[58,72],[58,92],[182,72],[182,92]])}
 <path d="M66 18h18v60H66Z" fill="#8a1f36"/><path d="M70 56L60 92l12-7 6 9 4-36M80 56l10 36-12-7" fill="#a92a46"/>
 <circle cx="75" cy="48" r="17" fill="#a5203c" stroke="#640a1a" stroke-width="3"/><path d="M75 58C62 50 64 40 70 41q4 0 5 5 1-5 5-5c6-1 8 9-5 17Z" fill="#ffd9a8"/></svg>`;
 
+  // admin: 0 = od začátku, 1 = časová osa, 2 = fotky otočené, 3 = dopis, 4 = ohňostroj, 5 = souhvězdí
+  window.zaverNastav = f => {
+    try {
+      if (!f) localStorage.removeItem(KLIC);
+      else localStorage.setItem(KLIC, JSON.stringify({ zacato:true, otocene:f >= 2 ? ZAVER_OSA.map(klic) : [], truhla:f >= 3, dopis:f >= 4, konec:f >= 5 }));
+    } catch {}
+    tlacitko();
+  };
   window.zaver = otevri;
   window.zaverTlacitko = tlacitko;
   tlacitko();
