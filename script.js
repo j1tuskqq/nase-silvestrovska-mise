@@ -708,21 +708,35 @@ function building(x, type, lit) {
   if (type === 'tree') { box(x, -5, 2, 10, 22, '#7a4a22'); [[-15,-4,15],[15,-4,15],[0,-18,19],[0,0,14]].forEach(([a,b,r]) => { x.beginPath(); x.arc(a,b,r,0,7); x.fillStyle = '#6f8246'; x.fill(); x.stroke(); }); [[-14,-6],[5,-20],[13,0]].forEach(([a,b]) => { x.fillStyle = lit ? '#ffcf4d' : '#d98a8a'; x.beginPath(); x.arc(a,b,3,0,7); x.fill(); }); }
 }
 function landscape(x) {
-  let z = 7; const r = () => (z = z * 16807 % 2147483647) / 2147483647;
-  const zlato = x.createLinearGradient(0, 0, 400, 300); [['#8c6a24',0],['#f7e3a1',.3],['#c89b3c',.55],['#fff1bd',.75],['#9a7428',1]].forEach(([c, s]) => zlato.addColorStop(s, c));
-  const bg = x.createLinearGradient(0, 0, 0, 1640); ['#0a1036cc','#251752b8','#10285ab8','#3a1650b8','#080c28d0'].forEach((c, i) => bg.addColorStop(i / 4, c));
-  x.fillStyle = bg; x.fillRect(0, 0, 400, 1640);
-  // odrazy ohňostrojů: roztřesené vodorovné čárky
-  for (let n = 0; n < 16; n++) { const cx = 40 + r() * 320, cy = 110 + n * 95, hue = r() * 360;
-    for (let i = 0; i < 90; i++) { const d = r(), w = 3 + r() * 16; x.fillStyle = `hsla(${hue},95%,72%,${(1 - d) * .45})`; x.fillRect(cx + (r() - .5) * 90 * (1 - d * .6) - w / 2, cy + d * 110, w, 1.3); } }
-  for (let y = 70; y < 1620; y += 9) for (let i = 0; i < 5; i++) { x.fillStyle = `rgba(190,215,255,${r() * .2})`; x.fillRect(r() * 380, y + r() * 6, 8 + r() * 34, 1); }
-  for (let i = 0; i < 450; i++) { x.fillStyle = `rgba(255,240,200,${.2 + r() * .7})`; x.beginPath(); x.arc(r() * 400, r() * 1640, r() < .97 ? r() : 2, 0, 7); x.fill(); }
-  // zlatá cesta po hladině
-  const cesta = (w, col, dash = []) => { x.strokeStyle = col; x.lineWidth = w; x.setLineDash(dash); x.lineCap = 'round'; x.beginPath(); x.moveTo(...P[0]);
-    for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i]; x.bezierCurveTo(a, b + (d - b) * .6, c, d - (d - b) * .6, c, d); } x.stroke(); x.setLineDash([]); };
-  cesta(18, '#f5c96a1c'); cesta(9, '#f5c96a33'); cesta(3, zlato); cesta(4, '#fff6cf', [1, 14]);
-  x.textAlign = 'center'; x.font = '400 36px "Great Vibes", cursive'; x.fillStyle = zlato; x.fillText('Království nás dvou', 200, 52);
-  x.strokeStyle = zlato; for (const [o, w] of [[6, 3], [12, 1]]) { x.lineWidth = w; x.strokeRect(o, o, 400 - o * 2, 1640 - o * 2); }
+  let z = 7; const r = () => (z = z * 16807 % 2147483647) / 2147483647, mezi = (a, b) => a + r() * (b - a);
+  const skvrna = (a, b, R, col) => { const g = x.createRadialGradient(a, b, 0, a, b, R); g.addColorStop(0, col); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(a - R, b - R, R * 2, R * 2); };
+  const tvar = (body, col) => { x.beginPath(); body.forEach(p => x.lineTo(...p)); x.closePath(); x.fillStyle = col; x.fill(); x.stroke(); };
+  // pergamen: stejné barvy jako zmačkaná mapa
+  x.fillStyle = '#e8cf95'; x.fillRect(0, 0, 400, 1640);
+  for (let i = 0; i < 260; i++) skvrna(r() * 400, r() * 1640, mezi(20, 90), i % 3 ? 'rgba(255,246,208,.34)' : 'rgba(150,100,40,.16)');
+  for (let i = 0; i < 14000; i++) { x.fillStyle = i % 2 ? 'rgba(255,250,230,.4)' : 'rgba(90,60,25,.16)'; x.fillRect(r() * 400, r() * 1640, mezi(.5, 2.4), .7); }
+  for (let y = 0; y < 1640; y += 130) for (const [dx, col] of [[0, 'rgba(110,70,25,.2)'], [2, 'rgba(255,250,225,.45)']]) { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y + dx); for (let a = 0; a <= 400; a += 50) x.lineTo(a, y + dx + Math.sin(a + y) * 5); x.stroke(); }   // sklady
+  x.strokeStyle = 'rgba(110,70,25,.2)'; x.beginPath(); x.moveTo(200, 0); for (let y = 0; y <= 1640; y += 90) x.lineTo(200 + Math.sin(y) * 4, y); x.stroke();
+  // řeka
+  for (const [w, col] of [[15, '#5a3812'], [12, '#8fb4b4'], [3, '#cfe3da']]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(-10, 430); x.bezierCurveTo(260, 480, 80, 780, 290, 840); x.bezierCurveTo(470, 900, 180, 1180, 410, 1270); x.stroke(); }
+  // hory a lesy tuší
+  x.strokeStyle = '#4a2c14'; x.lineWidth = 1.2;
+  for (let n = 0; n < 24; n++) { const a = (n % 2 ? mezi(290, 370) : mezi(30, 110)), b = 130 + n * 62 + mezi(-10, 10);
+    if (n % 4 < 2) for (let k = 0; k < 3; k++) { const c = a + k * 19 - 19, d = b + (k % 2) * 9, v = mezi(20, 34); tvar([[c - 18, d], [c, d - v], [c + 18, d]], '#c9a66a'); tvar([[c, d - v], [c + 18, d], [c + 3, d]], '#97733f'); tvar([[c - 6, d - v * .66], [c, d - v], [c + 6, d - v * .66], [c, d - v * .75]], '#fff6df'); }
+    else for (let k = 0; k < 14; k++) { const c = a + mezi(-28, 28), d = b + mezi(-16, 16); tvar([[c - 6, d], [c, d - 15], [c + 6, d]], k % 3 ? '#5d6b3a' : '#414f2c'); } }
+  // červená cesta
+  x.lineCap = 'round';
+  for (const [w, col, dash] of [[9, '#fff3cf99', []], [3.5, '#8a1f36', [2, 10]]]) { x.lineWidth = w; x.strokeStyle = col; x.setLineDash(dash); x.beginPath(); x.moveTo(...P[0]);
+    for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i]; x.bezierCurveTo(a, b + (d - b) * .6, c, d - (d - b) * .6, c, d); } x.stroke(); }
+  x.setLineDash([]);
+  // kompas a pečeť
+  x.save(); x.translate(52, 1565); x.strokeStyle = '#5a3812'; x.lineWidth = 1.5; for (const R of [30, 24]) { x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke(); }
+  for (let i = 0; i < 8; i++) { x.rotate(Math.PI / 4); tvar([[0, i % 2 ? -36 : -24], [5, -5], [0, 0], [-5, -5]], i % 2 ? '#6e1a2c' : '#c89b3c'); } x.restore();
+  skvrna(350, 1565, 48, 'rgba(120,20,40,.35)'); x.fillStyle = '#8a1f36'; x.beginPath(); x.arc(350, 1565, 27, 0, 7); x.fill(); x.textAlign = 'center'; x.fillStyle = '#ffd9a8'; x.font = '700 18px Cinzel, serif'; x.fillText('J♥J', 350, 1572);
+  // ohořelé okraje a rám
+  for (let i = 0; i < 520; i++) { const bok = i % 5 < 4; skvrna(bok ? (i % 2) * 400 : r() * 400, bok ? r() * 1640 : (i % 2) * 1640, mezi(8, 26), 'rgba(75,35,8,.5)'); }
+  x.strokeStyle = '#5a3812'; for (const [o, w] of [[16, 3], [22, 1]]) { x.lineWidth = w; x.strokeRect(o, o, 400 - o * 2, 1640 - o * 2); }
+  x.font = '400 38px "Great Vibes", cursive'; x.fillStyle = '#6e1a2c'; x.fillText('Království nás dvou', 200, 58);
 }
 // medailon: noční obrázek místa s odrazem ve vodě
 function medailon(x, type, lit) {
@@ -738,9 +752,9 @@ function medailon(x, type, lit) {
 }
 const oblaka = document.createElement('canvas'); oblaka.width = 400; oblaka.height = 1640;
 { const x = oblaka.getContext('2d');
-  for (let i = 0; i < 180; i++) { const a = i * 137 % 360 + 20, b = 130 + i * 271 % 1450, g = x.createRadialGradient(a, b, 0, a, b, 45); g.addColorStop(0, '#8d86c040'); g.addColorStop(1, '#8d86c000'); x.fillStyle = g; x.fillRect(a - 45, b - 45, 90, 90); } }
+  for (let i = 0; i < 180; i++) { const a = i * 137 % 360 + 20, b = 130 + i * 271 % 1450, g = x.createRadialGradient(a, b, 0, a, b, 45); g.addColorStop(0, '#fbf0cf55'); g.addColorStop(1, '#fbf0cf00'); x.fillStyle = g; x.fillRect(a - 45, b - 45, 90, 90); } }
 function fog(x, fresh, k) {
-  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 400, 1640); x.fillStyle = '#05071866'; x.fillRect(20, 85, 360, 1535);
+  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 400, 1640); x.fillStyle = '#d9bd8144'; x.fillRect(24, 85, 352, 1425);
   x.drawImage(oblaka, 0, 0);
   x.globalCompositeOperation = 'destination-out';
   P.forEach(([a, b], i) => {
@@ -750,6 +764,15 @@ function fog(x, fresh, k) {
   });
   x.globalCompositeOperation = 'source-over';
 }
+add(document.head, 'style', `
+.paper.lux .mapa{box-shadow:0 0 0 2px #5a3812,0 20px 44px #000d;border-radius:4px}
+.paper.lux .mapa .pin,.paper.lux .mapa .pin.got{border:3px solid #6b4417;background:#f3e2b8;box-shadow:0 0 0 2px #f3e2b8,0 0 0 4px #6b4417,0 6px 10px #3a1f0888}
+.paper.lux .mapa .pin.got{border-color:#8a1f36;box-shadow:0 0 0 2px #f7e3a1,0 0 0 5px #8a1f36,0 6px 12px #3a1f0888}
+.paper.lux .mapa .pin canvas{filter:sepia(.6) saturate(1.15) brightness(1.08)}.paper.lux .mapa .pin.got canvas{filter:sepia(.25)}
+.paper.lux .tag,.paper.lux .tag.got{color:#3f2410;background:linear-gradient(160deg,#fff6dc,#ecd39c);border:1px solid #7a5223;outline:1px solid #7a522366;outline-offset:-4px;border-radius:3px 14px;box-shadow:0 5px 10px #3a1f0866}
+.paper.lux .tag.got{background:linear-gradient(160deg,#ffeec0,#e5bd6a)}
+.paper.lux .tag b{color:#6e1a2c}
+`);
 let seen = [];
 function map() {
   if (!unfolded) return crumple();
