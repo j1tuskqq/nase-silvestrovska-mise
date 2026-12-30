@@ -223,7 +223,7 @@
       E(text, 'div', '', telo);
       if (podpis !== undefined) E(text, 'div', 'z-podpis', 'Tvoje Jituš' + podpis);
       const k = E(text, 'div', 'z-fotky');
-      for (const c of fotky || []) { const im = E(k, 'img'); im.alt = 'naše fotka'; im.onerror = () => im.remove(); im.src = `fotky/${c}.jpg`; }
+      for (const c of fotky || []) { const im = E(k, 'img'); im.alt = 'naše fotka'; im.onerror = () => im.remove(); im.src = `${c}.jpg`; }
     }
     const b = E(vrstva, 'button', 'z-btn', 'Schovat dopis');
     b.onclick = () => {

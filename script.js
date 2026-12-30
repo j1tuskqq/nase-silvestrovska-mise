@@ -799,7 +799,7 @@ function map() {
     }
     f.style.rotate = [-3, 3, -2, 4, -4, 2][i % 6] + 'deg';
     f.onclick = () => { const z = add(ov, 'div', '', 'zvetseni'); add(z, 'img').src = im.src; z.onclick = () => z.remove(); };
-    im.onerror = () => { im.remove(); add(f, 'span', '♥'); f.onclick = null; }; im.src = `fotky/${i + 1}.jpg`;
+    im.onerror = () => { im.remove(); add(f, 'span', '♥'); f.onclick = null; }; im.src = `${i + 1}.jpg`;
   });
   add(paper, 'div', `Prozkoumáno ${done.length} z 12 míst`, 'progress').style.setProperty('--p', done.length / 12 * 100 + '%');
   const nav = add(paper, 'div', '', 'nav');
@@ -950,7 +950,7 @@ function dopis() {
     }
     if (podpis !== undefined) add(list, 'div', 'Tvoje Jituš' + podpis, 'podpis');
     const k = add(list, 'div', '', 'foto');
-    for (const num of fotky) { const im = add(k, 'img'); im.alt = 'naše fotka'; im.onerror = () => im.remove(); im.src = `fotky/${num}.jpg`; }
+    for (const num of fotky) { const im = add(k, 'img'); im.alt = 'naše fotka'; im.onerror = () => im.remove(); im.src = `${num}.jpg`; }
     if (posledni) {
       add(list, 'div', `Od mojí první zprávy uběhlo ${Math.floor((Date.now() - new Date(2026, 7, 25)) / 86400000)} dní. A těším se na každý další.`, 'dni');
       add(list, 'div', 'J', 'peceticka'); platky(30);
@@ -969,7 +969,7 @@ function dopis() {
     await list.animate([{ opacity:0, transform:`translateX(${smer * 40}px) rotate(${smer * 2}deg)` }, { opacity:1, transform:'none' }], { duration:700, easing:'cubic-bezier(.2,.7,.2,1)' }).finished;
     toci = false;
   };
-  for (const [, , fotky] of DOPIS) for (const num of fotky) new Image().src = `fotky/${num}.jpg`;
+  for (const [, , fotky] of DOPIS) for (const num of fotky) new Image().src = `${num}.jpg`;
   zpet.onclick = () => otoc(-1); dal.onclick = () => otoc(1);
   ukaz();
 }
@@ -982,7 +982,7 @@ function play(i) {
   const cap = add(pol, 'p', 'tajná fotka'), letter = add(paper, 'p', '', 'letter');
   add(paper, 'button', 'Zpět na mapu').onclick = map;
   const reveal = () => {
-    const img = document.createElement('img'); img.onerror = () => { img.remove(); win.append(`sem patří fotky/${i + 1}.jpg`); }; img.src = `fotky/${i + 1}.jpg`; win.prepend(img);
+    const img = document.createElement('img'); img.onerror = () => { img.remove(); win.append(`chybí ${i + 1}.jpg`); }; img.src = `${i + 1}.jpg`; win.prepend(img);
     pol.className = 'pol opened'; cap.textContent = 'Odemčeno!';
     let n = 0; const s = PSANICKA_MISI[i];
     const type = () => { letter.textContent = s.slice(0, ++n); if (n < s.length) setTimeout(type, 55); }; setTimeout(type, 1800);
