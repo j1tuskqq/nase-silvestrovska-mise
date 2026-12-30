@@ -479,8 +479,8 @@ const MISE = [['Pexeso pod hvězdami', pexeso], ['Lampiony štěstí', lampiony]
 
 // ----- mapa a odemykání -----
 let done = [], admin = false, raf = 0, waiting = [];
-const ulozeno = i => { try { return JSON.parse(localStorage.getItem('mise2')).includes(i); } catch { return false; } };
-try { done = JSON.parse(localStorage.getItem('mise2')) || []; } catch {}
+const ulozeno = i => { try { return JSON.parse(localStorage.getItem('mise3')).includes(i); } catch { return false; } };
+try { done = JSON.parse(localStorage.getItem('mise3')) || []; } catch {}
 const ov = add(document.body, 'div', '', 'ov'), paper = add(ov, 'div', '', 'paper');
 const pozadi = window.draw;
 let pozadiCas = 0;
@@ -561,7 +561,7 @@ add(document.head, 'style', `
 `);
 const header = t => { cancelAnimationFrame(raf); waiting = []; paper.innerHTML = ''; paper.className = 'paper'; ov.querySelectorAll('.kolem,.zvetseni').forEach(e => e.remove()); add(paper, 'h2', t); };
 let unfolded = false, sky = [];
-try { unfolded = !!localStorage.getItem('rozbaleno'); } catch {}
+try { unfolded = !!localStorage.getItem('rozbaleno3'); } catch {}
 add(document.head, 'style', `
 .predek,.zada{background:radial-gradient(circle at 30% 20%,#a3274a,#6a1230 55%,#3d0719);box-shadow:0 0 0 2px #e8c474,0 0 0 6px #4a0a20,0 0 0 7px #e8c474,0 0 40px #ffcf6a77,0 26px 40px #000b}
 .predek{border:0;background:radial-gradient(circle at 30% 20%,#a3274a,#6a1230 55%,#3d0719)}
@@ -701,7 +701,7 @@ function crumple() {
       if (step === 4) {
         burst(innerWidth / 2, innerHeight / 3);
         unfolded = true;
-        if (!admin) try { localStorage.setItem('rozbaleno', 1); } catch {}
+        if (!admin) try { localStorage.setItem('rozbaleno3', 1); } catch {}
         setTimeout(() => { if (ball.isConnected) map(); }, 1800);
       }
     };
@@ -720,7 +720,7 @@ function crumple() {
   ball.onclick = () => {
     if (chycena) return rozbal();
     chycena = true; zacali = true; btn.hidden = false;   // chycená mapa odemkne tlačítko Mapa
-    if (!admin) try { localStorage.setItem('zacali', 1); } catch {}
+    if (!admin) try { localStorage.setItem('zacali3', 1); } catch {}
     ball.style.transition = 'translate .8s, scale .8s'; ball.style.translate = '0 0'; ball.style.scale = '1';
     hint.textContent = 'Máš ji! Teď ji klepáním rozbal.'; burst(innerWidth / 2, innerHeight / 3);
   };
@@ -859,7 +859,7 @@ function vyber() {
     .map((text, i) => { const v = volba(faze, 'radio', text, !i); v.name = 'faze'; return v; });
   const uloz = hotove => {
     done = hotove; seen = [...done];
-    try { localStorage.setItem('mise2', JSON.stringify(done)); } catch {}
+    try { localStorage.setItem('mise3', JSON.stringify(done)); } catch {}
   };
   add(paper, 'button', 'Použít').onclick = () => {
     uloz(mise.flatMap((v, i) => v.checked ? [i] : []));
@@ -1005,7 +1005,7 @@ function play(i) {
   let won = false;
   const g = make(() => {
     if (won) return; won = true; hraje = null; done.push(i);
-    if (!admin) try { localStorage.setItem('mise2', JSON.stringify(done)); } catch {}
+    if (!admin) try { localStorage.setItem('mise3', JSON.stringify(done)); } catch {}
     spark(160, 180, '#ffd58a', 60, 4);
     setTimeout(() => { reveal(); burst(innerWidth / 2, innerHeight / 3); pol.scrollIntoView({ behavior:'smooth', block:'center' }); if (done.length >= 12) { zaverTlacitko(); setTimeout(() => { if (pol.isConnected && ov.classList.contains('on')) { close(); zaver({ zkouska:admin && !ulozeno(11) }); } }, 7000); } }, 700);
   });
@@ -1052,7 +1052,7 @@ const open = () => { map(); ov.classList.add('on'); };
 const btn = add(document.body, 'button', 'Mapa (M)'); btn.id = 'mapBtn'; btn.onclick = open;
 // mapa se zpřístupní až po „Začít naši misi“
 let zacali = false;
-try { zacali = !!localStorage.getItem('zacali'); } catch {}
+try { zacali = !!localStorage.getItem('zacali3'); } catch {}
 btn.hidden = !zacali;
 add(document.head, 'style', `.uvod{list-style:none;text-align:left;max-width:420px;margin:14px auto;font-size:1.2rem}.uvod li{padding:9px 12px;margin:7px 0;border:1px solid #e8c47466;border-radius:12px;background:#ffffff0d;animation:rise .6s backwards}#mapBtn[hidden]{display:none}`);
 document.getElementById('start').addEventListener('click', () => {

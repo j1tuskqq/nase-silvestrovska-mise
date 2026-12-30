@@ -2,7 +2,7 @@
 // Texty a fotky se upravují v zaver-nastaveni.js, dopis v script.js (DOPIS).
 // Zkouška bez ukládání postupu: otevři index.html#zaver
 (() => {
-  const KLIC = 'zaver2';
+  const KLIC = 'zaver3';
   const rnd = (a, b) => a + Math.random() * (b - a);
   const E = (rodic, tag, cls = '', text = '') => {
     const e = document.createElement(tag); e.className = cls; e.textContent = text;
@@ -472,7 +472,7 @@
     const tl = E(obsah, 'div', 'z-tlacitka z-znovu');
     E(tl, 'button', 'z-btn z-tichy', 'Zahrát si náš příběh znovu').onclick = () => {
       if (!confirm('Opravdu začít znovu? Smaže se celý postup.')) return;
-      if (!zkouska) try { ['mise2', KLIC, 'rozbaleno', 'zacali', 'prani'].forEach(k => localStorage.removeItem(k)); } catch {}
+      if (!zkouska) try { ['mise3', KLIC, 'rozbaleno3', 'zacali3', 'prani'].forEach(k => localStorage.removeItem(k)); } catch {}
       location.reload();
     };
   }
